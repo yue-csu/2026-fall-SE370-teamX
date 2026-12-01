@@ -6,8 +6,8 @@ import controller.RegisterController;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import model.User;
 
-// Displays the login screen
 public class LoginPage extends JFrame {
 
     private JTextField emailField;
@@ -26,7 +26,6 @@ public class LoginPage extends JFrame {
             LoginController loginController,
             RegisterController registerController
     ) {
-
         this.loginController = loginController;
         this.registerController = registerController;
 
@@ -35,15 +34,11 @@ public class LoginPage extends JFrame {
 
     private void initializeUI() {
 
-        // ---------------- WINDOW ----------------
-
         setTitle("Health and Fitness Tracker");
         setSize(500, 590);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
-
-        // ---------------- BACKGROUND ----------------
 
         JPanel backgroundPanel =
                 new JPanel(new GridBagLayout());
@@ -51,8 +46,6 @@ public class LoginPage extends JFrame {
         backgroundPanel.setBackground(
                 new Color(11, 31, 58)
         );
-
-        // ---------------- LOGIN CARD ----------------
 
         JPanel loginCard =
                 new JPanel();
@@ -76,8 +69,6 @@ public class LoginPage extends JFrame {
                 )
         );
 
-        // ---------------- TITLE ----------------
-
         JLabel titleLabel =
                 new JLabel(
                         "Health and Fitness Tracker"
@@ -99,8 +90,6 @@ public class LoginPage extends JFrame {
                 Component.CENTER_ALIGNMENT
         );
 
-        // ---------------- WELCOME ----------------
-
         JLabel welcomeLabel =
                 new JLabel("Welcome Back");
 
@@ -116,8 +105,6 @@ public class LoginPage extends JFrame {
                 Component.CENTER_ALIGNMENT
         );
 
-        // ---------------- FORM ----------------
-
         JPanel formPanel =
                 new JPanel(
                         new GridBagLayout()
@@ -132,16 +119,11 @@ public class LoginPage extends JFrame {
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-
         gbc.weightx = 1.0;
-
         gbc.fill =
                 GridBagConstraints.HORIZONTAL;
-
         gbc.anchor =
                 GridBagConstraints.WEST;
-
-        // ---------------- EMAIL ----------------
 
         JLabel emailLabel =
                 new JLabel("Email");
@@ -196,8 +178,6 @@ public class LoginPage extends JFrame {
                 emailField,
                 gbc
         );
-
-        // ---------------- PASSWORD ----------------
 
         gbc.gridy++;
 
@@ -255,8 +235,6 @@ public class LoginPage extends JFrame {
                 gbc
         );
 
-        // ---------------- SHOW PASSWORD ----------------
-
         gbc.gridy++;
 
         gbc.insets =
@@ -279,8 +257,6 @@ public class LoginPage extends JFrame {
                 showPasswordBox,
                 gbc
         );
-
-        // ---------------- LOGIN BUTTON ----------------
 
         loginButton =
                 new JButton("LOG IN");
@@ -328,12 +304,9 @@ public class LoginPage extends JFrame {
                 e -> handleLogin()
         );
 
-        // Press Enter to login
         getRootPane().setDefaultButton(
                 loginButton
         );
-
-        // ---------------- CREATE ACCOUNT BUTTON ----------------
 
         createAccountButton =
                 new JButton(
@@ -392,8 +365,6 @@ public class LoginPage extends JFrame {
                 e -> openRegisterPage()
         );
 
-        // ---------------- MESSAGE ----------------
-
         messageLabel =
                 new JLabel(" ");
 
@@ -408,8 +379,6 @@ public class LoginPage extends JFrame {
         messageLabel.setAlignmentX(
                 Component.CENTER_ALIGNMENT
         );
-
-        // ---------------- ADD COMPONENTS ----------------
 
         loginCard.add(
                 titleLabel
@@ -464,8 +433,6 @@ public class LoginPage extends JFrame {
         );
     }
 
-    // ---------------- SHOW PASSWORD ----------------
-
     private void togglePasswordVisibility() {
 
         if (showPasswordBox.isSelected()) {
@@ -482,75 +449,63 @@ public class LoginPage extends JFrame {
         }
     }
 
-    // ---------------- LOGIN ----------------
-
     private void handleLogin() {
 
-        String email =
-                emailField
-                        .getText()
-                        .trim();
+    String email =
+            emailField
+                    .getText()
+                    .trim();
 
-        String password =
-                new String(
-                        passwordField
-                                .getPassword()
-                );
-
-        if (
-                email.isEmpty()
-                        ||
-                password.isEmpty()
-        ) {
-
-            showError(
-                    "Please enter your email and password."
+    String password =
+            new String(
+                    passwordField
+                            .getPassword()
             );
 
-            return;
-        }
+    if (
+            email.isEmpty()
+                    ||
+            password.isEmpty()
+    ) {
 
-        boolean isAuthenticated =
-                loginController.login(
-                        email,
-                        password
-                );
+        showError(
+                "Please enter your email and password."
+        );
 
-        if (isAuthenticated) {
-
-            messageLabel.setForeground(
-                    new Color(
-                            30,
-                            130,
-                            70
-                    )
-            );
-
-            messageLabel.setText(
-                    "Login successful!"
-            );
-
-            /*
-             * Later:
-             *
-             * DashboardPage dashboard =
-             *         new DashboardPage();
-             *
-             * dashboard.setVisible(true);
-             *
-             * dispose();
-             */
-
-        } else {
-
-            showError(
-                    "Invalid email or password."
-            );
-        }
+        return;
     }
 
-    // ---------------- OPEN REGISTER ----------------
+    User loggedInUser =
+            loginController.login(
+                    email,
+                    password
+            );
 
+    if (loggedInUser != null) {
+
+        messageLabel.setForeground(
+                new Color(
+                        30,
+                        130,
+                        70
+                )
+        );
+
+        messageLabel.setText(
+                "Login successful!"
+        );
+
+        new MyFrame(loggedInUser);
+
+        dispose();
+
+    } else {
+
+        showError(
+                "Invalid email or password."
+        );
+    }
+}
     private void openRegisterPage() {
 
         RegisterPage registerPage =
@@ -560,8 +515,6 @@ public class LoginPage extends JFrame {
 
         registerPage.setVisible(true);
     }
-
-    // ---------------- ERROR MESSAGE ----------------
 
     private void showError(
             String message

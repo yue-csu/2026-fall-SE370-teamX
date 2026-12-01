@@ -7,30 +7,28 @@ public class AuthService {
 
     private UserDAOInterface userDAO;
 
-    // Test account already uses ID 1,
-    // so new accounts start at ID 2
+    // Test account already uses ID 1
     private int nextUserId = 2;
 
     public AuthService(UserDAOInterface userDAO) {
         this.userDAO = userDAO;
     }
 
-    // Logs a user in
-    public boolean authenticate(String email, String password) {
+    // Returns the actual User if login succeeds
+    // Returns null if login fails
+    public User authenticate(String email, String password) {
 
-        User user =
-                userDAO.findByEmail(email);
+        User user = userDAO.findByEmail(email);
 
         if (
                 user != null
                         &&
                 user.getPassword().equals(password)
         ) {
-
-            return true;
+            return user;
         }
 
-        return false;
+        return null;
     }
 
     // Creates a new user account
@@ -40,9 +38,7 @@ public class AuthService {
             String password
     ) {
 
-        // Do not allow duplicate email addresses
         if (userDAO.findByEmail(email) != null) {
-
             return false;
         }
 
@@ -58,7 +54,6 @@ public class AuthService {
                 userDAO.addUser(newUser);
 
         if (accountCreated) {
-
             nextUserId++;
         }
 

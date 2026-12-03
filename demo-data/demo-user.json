@@ -1,0 +1,51 @@
+{
+  "name": "Alex Johnson",
+  "email": "alex.demo2@example.com",
+  "profile": {
+    "age": 25,
+    "height": 69,
+    "weight": 172.5,
+    "activityLevel": "Moderately Active"
+  },
+  "goals": {
+    "dailyStepGoal": 10000,
+    "dailyCalorieGoal": 2200,
+    "dailyProteinGoal": 150,
+    "targetWeight": 165.0,
+    "weeklyWorkoutGoal": 4,
+    "fitnessGoal": "Build Muscle"
+  },
+  "dailyRecords": [
+    {
+      "date": "2026-12-02",
+      "steps": 8500,
+      "sleepHours": 7.5,
+      "weight": 172.5,
+      "calories": 0,
+      "protein": 0,
+      "bodyFat": 19.5,
+      "chest": 39.0,
+      "abdomen": 33.0,
+      "thigh": 22.0,
+      "workoutCompleted": true,
+      "foods": [
+        {
+          "name": "Greek Yogurt",
+          "serving": "170 g cup",
+          "caloriesPerServing": 100,
+          "proteinPerServing": 17.0,
+          "quantity": 1.0,
+          "custom": false
+        }
+      ],
+      "exercises": [
+        {
+          "name": "Bench Press",
+          "sets": 3,
+          "reps": 10,
+          "weight": 135.0
+        }
+      ]
+    }
+  ]
+}

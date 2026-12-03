@@ -1,5 +1,7 @@
 package view;
 
+import model.User;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -21,13 +23,18 @@ public class NavPanel extends JPanel {
             new Color(176, 190, 208);
 
     private final ContentPanel contentPanel;
+    private final User loggedInUser;
 
     public NavPanel(
-            ContentPanel contentPanel
+            ContentPanel contentPanel,
+            User loggedInUser
     ) {
 
         this.contentPanel =
                 contentPanel;
+
+        this.loggedInUser =
+                loggedInUser;
 
         setPreferredSize(
                 new Dimension(
@@ -185,13 +192,15 @@ public class NavPanel extends JPanel {
 
         fitnessButton.addActionListener(
                 e -> new InputWindow(
-                        contentPanel
+                        contentPanel,
+                        loggedInUser
                 )
         );
 
         healthButton.addActionListener(
                 e -> new InputWindow(
                         contentPanel,
+                        loggedInUser,
                         "health"
                 )
         );
@@ -199,6 +208,7 @@ public class NavPanel extends JPanel {
         measurementsButton.addActionListener(
                 e -> new InputWindow(
                         contentPanel,
+                        loggedInUser,
                         "measurements"
                 )
         );
@@ -409,7 +419,6 @@ public class NavPanel extends JPanel {
             extends JPanel {
 
         private final int radius;
-
         private final Color backgroundColor;
 
         RoundedPanel(

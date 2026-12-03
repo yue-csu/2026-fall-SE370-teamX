@@ -14,10 +14,13 @@ public class MyFrame extends JFrame {
         this.loggedInUser = loggedInUser;
 
         ContentPanel content =
-        new ContentPanel();
+                new ContentPanel();
 
         NavPanel navigation =
-        new NavPanel(content);
+                new NavPanel(
+                        content,
+                        loggedInUser
+                );
 
         // Main dashboard area
         JPanel mainArea =
@@ -112,7 +115,6 @@ public class MyFrame extends JFrame {
                 )
         );
 
-        // Dashboard title
         JLabel title =
                 new JLabel(
                         "Dashboard"
@@ -134,7 +136,6 @@ public class MyFrame extends JFrame {
                 )
         );
 
-        // Actual logged-in user's name
         JLabel welcome =
                 new JLabel(
                         "Welcome back, "

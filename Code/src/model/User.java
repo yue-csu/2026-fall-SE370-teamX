@@ -4,16 +4,16 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-// Represents a user account in the Health & Fitness Tracker
 public class User {
 
-    // Account attributes
     private int userId;
     private String name;
     private String email;
     private String password;
 
-    // Daily health and fitness history
+    private UserProfile profile;
+    private Goal goal;
+
     private ArrayList<DailyRecord> dailyRecords;
 
     public User(
@@ -22,12 +22,19 @@ public class User {
             String email,
             String password
     ) {
+
         this.userId = userId;
         this.name = name;
         this.email = email;
         this.password = password;
 
-        this.dailyRecords = new ArrayList<>();
+        this.dailyRecords =
+                new ArrayList<>();
+
+        this.goal =
+                new Goal(
+                        userId
+                );
     }
 
     public int getUserId() {
@@ -46,15 +53,52 @@ public class User {
         return password;
     }
 
+    public UserProfile getProfile() {
+        return profile;
+    }
+
+    public Goal getGoal() {
+        return goal;
+    }
+
     public List<DailyRecord> getDailyRecords() {
         return dailyRecords;
     }
 
-    public DailyRecord getDailyRecord(LocalDate date) {
+    public void setProfile(
+            UserProfile profile
+    ) {
 
-        for (DailyRecord record : dailyRecords) {
+        this.profile =
+                profile;
+    }
 
-            if (record.getDate().equals(date)) {
+    public void setGoal(
+            Goal goal
+    ) {
+
+        this.goal =
+                goal;
+    }
+
+    public DailyRecord getDailyRecord(
+            LocalDate date
+    ) {
+
+        for (
+                DailyRecord record
+                :
+                dailyRecords
+        ) {
+
+            if (
+                    record
+                            .getDate()
+                            .equals(
+                                    date
+                            )
+            ) {
+
                 return record;
             }
         }
@@ -66,17 +110,28 @@ public class User {
             LocalDate date
     ) {
 
-        DailyRecord existingRecord =
-                getDailyRecord(date);
+        DailyRecord existing =
+                getDailyRecord(
+                        date
+                );
 
-        if (existingRecord != null) {
-            return existingRecord;
+        if (
+                existing
+                        !=
+                null
+        ) {
+
+            return existing;
         }
 
         DailyRecord newRecord =
-                new DailyRecord(date);
+                new DailyRecord(
+                        date
+                );
 
-        dailyRecords.add(newRecord);
+        dailyRecords.add(
+                newRecord
+        );
 
         return newRecord;
     }
@@ -85,18 +140,32 @@ public class User {
             DailyRecord record
     ) {
 
-        dailyRecords.add(record);
+        dailyRecords.add(
+                record
+        );
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setName(
+            String name
+    ) {
+
+        this.name =
+                name;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setEmail(
+            String email
+    ) {
+
+        this.email =
+                email;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
+    public void setPassword(
+            String password
+    ) {
+
+        this.password =
+                password;
     }
 }

@@ -3,15 +3,28 @@ package view;
 import model.User;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class MyFrame extends JFrame {
 
+    private static final Color NAVY =
+            new Color(11, 31, 58);
+
+    private static final Color TEXT_MUTED =
+            new Color(100, 110, 125);
+
+    private static final Color PAGE_BACKGROUND =
+            new Color(244, 247, 251);
+
     private final User loggedInUser;
 
-    public MyFrame(User loggedInUser) {
+    public MyFrame(
+            User loggedInUser
+    ) {
 
-        this.loggedInUser = loggedInUser;
+        this.loggedInUser =
+                loggedInUser;
 
         ContentPanel content =
                 new ContentPanel();
@@ -22,33 +35,25 @@ public class MyFrame extends JFrame {
                         loggedInUser
                 );
 
-        // Main dashboard area
         JPanel mainArea =
                 new JPanel(
                         new BorderLayout()
                 );
 
         mainArea.setBackground(
-                new Color(
-                        244,
-                        247,
-                        251
-                )
+                PAGE_BACKGROUND
         );
 
-        // Header
         mainArea.add(
                 createHeader(),
                 BorderLayout.NORTH
         );
 
-        // Dashboard cards/content
         mainArea.add(
                 content,
                 BorderLayout.CENTER
         );
 
-        // Main window
         setTitle(
                 "Health & Fitness Tracker"
         );
@@ -57,7 +62,9 @@ public class MyFrame extends JFrame {
                 JFrame.EXIT_ON_CLOSE
         );
 
-        setResizable(false);
+        setResizable(
+                false
+        );
 
         setSize(
                 1300,
@@ -78,10 +85,18 @@ public class MyFrame extends JFrame {
                 BorderLayout.CENTER
         );
 
-        setLocationRelativeTo(null);
+        setLocationRelativeTo(
+                null
+        );
 
-        setVisible(true);
+        setVisible(
+                true
+        );
     }
+
+    // =====================================================
+    // HEADER
+    // =====================================================
 
     private JPanel createHeader() {
 
@@ -95,7 +110,7 @@ public class MyFrame extends JFrame {
         );
 
         header.setBorder(
-                BorderFactory.createEmptyBorder(
+                new EmptyBorder(
                         20,
                         28,
                         20,
@@ -103,10 +118,16 @@ public class MyFrame extends JFrame {
                 )
         );
 
+        // =================================================
+        // LEFT SIDE
+        // =================================================
+
         JPanel textPanel =
                 new JPanel();
 
-        textPanel.setOpaque(false);
+        textPanel.setOpaque(
+                false
+        );
 
         textPanel.setLayout(
                 new BoxLayout(
@@ -129,18 +150,15 @@ public class MyFrame extends JFrame {
         );
 
         title.setForeground(
-                new Color(
-                        11,
-                        31,
-                        58
-                )
+                NAVY
         );
 
         JLabel welcome =
                 new JLabel(
                         "Welcome back, "
                                 +
-                        loggedInUser.getName()
+                        loggedInUser
+                                .getName()
                 );
 
         welcome.setFont(
@@ -152,24 +170,131 @@ public class MyFrame extends JFrame {
         );
 
         welcome.setForeground(
-                new Color(
-                        100,
-                        110,
-                        125
+                TEXT_MUTED
+        );
+
+        textPanel.add(
+                title
+        );
+
+        textPanel.add(
+                Box.createVerticalStrut(
+                        4
                 )
         );
 
-        textPanel.add(title);
-
         textPanel.add(
-                Box.createVerticalStrut(4)
+                welcome
         );
 
-        textPanel.add(welcome);
+        // =================================================
+        // USER SETTINGS BUTTON
+        // =================================================
+
+        JButton userButton =
+                new JButton(
+                        loggedInUser.getName()
+                                +
+                        "   ⚙"
+                );
+
+        userButton.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        14
+                )
+        );
+
+        userButton.setForeground(
+                NAVY
+        );
+
+        userButton.setBackground(
+                new Color(
+                        244,
+                        247,
+                        251
+                )
+        );
+
+        userButton.setOpaque(
+                true
+        );
+
+        userButton.setFocusPainted(
+                false
+        );
+
+        userButton.setBorderPainted(
+                false
+        );
+
+        userButton.setCursor(
+                new Cursor(
+                        Cursor.HAND_CURSOR
+                )
+        );
+
+        userButton.setBorder(
+                new EmptyBorder(
+                        10,
+                        16,
+                        10,
+                        16
+                )
+        );
+
+        // =================================================
+        // SETTINGS MENU
+        // =================================================
+
+        JPopupMenu settingsMenu =
+                new JPopupMenu();
+
+        JMenuItem profileItem =
+                new JMenuItem(
+                        "Edit Profile"
+                );
+
+        profileItem.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        14
+                )
+        );
+
+        profileItem.addActionListener(
+                e -> new UserProfileForm(
+                        loggedInUser
+                )
+        );
+
+        settingsMenu.add(
+                profileItem
+        );
+
+        userButton.addActionListener(
+                e -> settingsMenu.show(
+                        userButton,
+                        0,
+                        userButton.getHeight()
+                )
+        );
+
+        // =================================================
+        // ADD TO HEADER
+        // =================================================
 
         header.add(
                 textPanel,
                 BorderLayout.WEST
+        );
+
+        header.add(
+                userButton,
+                BorderLayout.EAST
         );
 
         return header;

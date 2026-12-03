@@ -43,7 +43,9 @@ public class NavPanel extends JPanel {
                 )
         );
 
-        setBackground(NAVY);
+        setBackground(
+                NAVY
+        );
 
         setLayout(
                 new BorderLayout()
@@ -74,12 +76,18 @@ public class NavPanel extends JPanel {
         );
     }
 
+    // =====================================================
+    // BRAND
+    // =====================================================
+
     private JPanel createBrandSection() {
 
         JPanel panel =
                 new JPanel();
 
-        panel.setOpaque(false);
+        panel.setOpaque(
+                false
+        );
 
         panel.setLayout(
                 new BoxLayout(
@@ -122,7 +130,9 @@ public class NavPanel extends JPanel {
                 TEXT_MUTED
         );
 
-        panel.add(brand);
+        panel.add(
+                brand
+        );
 
         panel.add(
                 Box.createVerticalStrut(
@@ -130,17 +140,25 @@ public class NavPanel extends JPanel {
                 )
         );
 
-        panel.add(subtitle);
+        panel.add(
+                subtitle
+        );
 
         return panel;
     }
+
+    // =====================================================
+    // QUICK ACTIONS
+    // =====================================================
 
     private JPanel createActionSection() {
 
         JPanel wrapper =
                 new JPanel();
 
-        wrapper.setOpaque(false);
+        wrapper.setOpaque(
+                false
+        );
 
         wrapper.setLayout(
                 new BoxLayout(
@@ -190,12 +208,21 @@ public class NavPanel extends JPanel {
                         "Edit Measurements"
                 );
 
+        JButton goalsButton =
+                createNavButton(
+                        "Edit Goals"
+                );
+
+        // FITNESS
+
         fitnessButton.addActionListener(
                 e -> new InputWindow(
                         contentPanel,
                         loggedInUser
                 )
         );
+
+        // HEALTH
 
         healthButton.addActionListener(
                 e -> new InputWindow(
@@ -205,13 +232,26 @@ public class NavPanel extends JPanel {
                 )
         );
 
-        measurementsButton.addActionListener(
-                e -> new InputWindow(
-                        contentPanel,
-                        loggedInUser,
-                        "measurements"
+        // MEASUREMENTS
+
+        measurementsButton
+                .addActionListener(
+                        e -> new InputWindow(
+                                contentPanel,
+                                loggedInUser,
+                                "measurements"
+                        )
+                );
+
+        // GOALS
+
+        goalsButton.addActionListener(
+                e -> new GoalWindow(
+                        loggedInUser
                 )
         );
+
+        // ADD BUTTONS
 
         wrapper.add(
                 sectionLabel
@@ -247,15 +287,31 @@ public class NavPanel extends JPanel {
                 measurementsButton
         );
 
+        wrapper.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        wrapper.add(
+                goalsButton
+        );
+
         return wrapper;
     }
+
+    // =====================================================
+    // NAV BUTTON
+    // =====================================================
 
     private JButton createNavButton(
             String text
     ) {
 
         JButton button =
-                new JButton(text);
+                new JButton(
+                        text
+                );
 
         button.setFont(
                 new Font(
@@ -273,11 +329,17 @@ public class NavPanel extends JPanel {
                 NAVY_LIGHT
         );
 
-        button.setFocusPainted(false);
+        button.setFocusPainted(
+                false
+        );
 
-        button.setBorderPainted(false);
+        button.setBorderPainted(
+                false
+        );
 
-        button.setOpaque(true);
+        button.setOpaque(
+                true
+        );
 
         button.setHorizontalAlignment(
                 SwingConstants.LEFT
@@ -340,6 +402,10 @@ public class NavPanel extends JPanel {
         return button;
     }
 
+    // =====================================================
+    // RECOMMENDATION CARD
+    // =====================================================
+
     private JPanel createRecommendationCard() {
 
         RoundedPanel card =
@@ -383,10 +449,16 @@ public class NavPanel extends JPanel {
 
         JLabel message =
                 new JLabel(
-                        "<html>" +
-                        "Use the quick actions above " +
-                        "to keep your daily health " +
-                        "information up to date." +
+                        "<html>"
+                                +
+                        "Complete your profile, set "
+                                +
+                        "your fitness goal, and log "
+                                +
+                        "daily activity to receive "
+                                +
+                        "personalized recommendations."
+                                +
                         "</html>"
                 );
 
@@ -402,7 +474,9 @@ public class NavPanel extends JPanel {
                 TEXT_MUTED
         );
 
-        card.add(title);
+        card.add(
+                title
+        );
 
         card.add(
                 Box.createVerticalStrut(
@@ -410,10 +484,16 @@ public class NavPanel extends JPanel {
                 )
         );
 
-        card.add(message);
+        card.add(
+                message
+        );
 
         return card;
     }
+
+    // =====================================================
+    // ROUNDED PANEL
+    // =====================================================
 
     private static class RoundedPanel
             extends JPanel {
@@ -432,7 +512,9 @@ public class NavPanel extends JPanel {
             this.backgroundColor =
                     backgroundColor;
 
-            setOpaque(false);
+            setOpaque(
+                    false
+            );
         }
 
         @Override
@@ -464,7 +546,9 @@ public class NavPanel extends JPanel {
 
             g2.dispose();
 
-            super.paintComponent(g);
+            super.paintComponent(
+                    g
+            );
         }
     }
 }

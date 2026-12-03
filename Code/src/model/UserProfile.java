@@ -1,6 +1,7 @@
 package model;
 
 public class UserProfile {
+
     private int profileId;
     private int userId;
 
@@ -10,7 +11,6 @@ public class UserProfile {
 
     private String activityLevel;
 
-    // Constructor
     public UserProfile(
             int profileId,
             int userId,
@@ -27,8 +27,6 @@ public class UserProfile {
         this.weight = weight;
         this.activityLevel = activityLevel;
     }
-
-    // Getters
 
     public int getProfileId() {
         return profileId;
@@ -54,22 +52,27 @@ public class UserProfile {
         return activityLevel;
     }
 
-    // Setters
-
-    public void setAge(int age) {
+    public void setAge(
+            int age
+    ) {
         this.age = age;
     }
 
-    public void setHeight(double height) {
+    public void setHeight(
+            double height
+    ) {
         this.height = height;
     }
 
-    public void setWeight(double weight) {
+    public void setWeight(
+            double weight
+    ) {
         this.weight = weight;
     }
 
-    public void setActivityLevel(String activityLevel) {
+    public void setActivityLevel(
+            String activityLevel
+    ) {
         this.activityLevel = activityLevel;
     }
 }
-

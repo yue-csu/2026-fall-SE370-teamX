@@ -1,13 +1,24 @@
 package view;
 
+import model.User;
 import model.UserProfile;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-// Allows the user to enter their profile information
 public class UserProfileForm extends JFrame {
+
+    private static final Color NAVY =
+            new Color(11, 31, 58);
+
+    private static final Color PAGE_BACKGROUND =
+            new Color(244, 247, 251);
+
+    private static final Color TEXT_MUTED =
+            new Color(112, 123, 138);
+
+    private final User loggedInUser;
 
     private JTextField ageField;
     private JTextField heightField;
@@ -15,112 +26,152 @@ public class UserProfileForm extends JFrame {
 
     private JComboBox<String> activityLevelBox;
 
-    private JButton saveButton;
-    private JLabel messageLabel;
+    public UserProfileForm(
+            User loggedInUser
+    ) {
 
-    private int userId;
+        this.loggedInUser =
+                loggedInUser;
 
-    // Receives the ID of the currently logged-in user
-    public UserProfileForm(int userId) {
+        buildWindow();
 
-        this.userId = userId;
+        loadExistingProfile();
 
-        initializeUI();
+        setVisible(
+                true
+        );
     }
 
-    private void initializeUI() {
+    // =====================================================
+    // WINDOW
+    // =====================================================
 
-        // ---------------- WINDOW SETTINGS ----------------
+    private void buildWindow() {
 
-        setTitle("Health and Fitness Tracker - User Profile");
-        setSize(500, 620);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(false);
-
-        // ---------------- BACKGROUND ----------------
-
-        JPanel backgroundPanel =
-                new JPanel(new GridBagLayout());
-
-        backgroundPanel.setBackground(
-                new Color(11, 31, 58)
+        setTitle(
+                "Profile Settings"
         );
 
-        // ---------------- PROFILE CARD ----------------
-
-        JPanel profileCard = new JPanel();
-
-        profileCard.setPreferredSize(
-                new Dimension(390, 500)
+        setSize(
+                600,
+                550
         );
 
-        profileCard.setBackground(
-                new Color(235, 235, 235)
+        setDefaultCloseOperation(
+                JFrame.DISPOSE_ON_CLOSE
         );
 
-        profileCard.setBorder(
-                new EmptyBorder(30, 35, 30, 35)
+        setLocationRelativeTo(
+                null
         );
 
-        profileCard.setLayout(
+        setResizable(
+                false
+        );
+
+        JPanel page =
+                new JPanel(
+                        new BorderLayout(
+                                0,
+                                16
+                        )
+                );
+
+        page.setBackground(
+                PAGE_BACKGROUND
+        );
+
+        page.setBorder(
+                new EmptyBorder(
+                        24,
+                        30,
+                        24,
+                        30
+                )
+        );
+
+        // HEADER
+
+        JPanel header =
+                new JPanel();
+
+        header.setOpaque(
+                false
+        );
+
+        header.setLayout(
                 new BoxLayout(
-                        profileCard,
+                        header,
                         BoxLayout.Y_AXIS
                 )
         );
 
-        // ---------------- TITLE ----------------
+        JLabel title =
+                new JLabel(
+                        "Profile Settings"
+                );
 
-        JLabel titleLabel =
-                new JLabel("User Profile");
-
-        titleLabel.setFont(
+        title.setFont(
                 new Font(
                         "Arial",
                         Font.BOLD,
-                        24
+                        26
                 )
         );
 
-        titleLabel.setForeground(
-                new Color(11, 31, 58)
+        title.setForeground(
+                NAVY
         );
 
-        titleLabel.setAlignmentX(
-                Component.CENTER_ALIGNMENT
-        );
-
-        // ---------------- SUBTITLE ----------------
-
-        JLabel subtitleLabel =
+        JLabel subtitle =
                 new JLabel(
-                        "Enter your health information"
+                        "Used to personalize your goals and recommendations."
                 );
 
-        subtitleLabel.setFont(
+        subtitle.setFont(
                 new Font(
                         "Arial",
                         Font.PLAIN,
-                        15
+                        13
                 )
         );
 
-        subtitleLabel.setAlignmentX(
-                Component.CENTER_ALIGNMENT
+        subtitle.setForeground(
+                TEXT_MUTED
         );
 
-        // ---------------- FORM PANEL ----------------
-
-        JPanel formPanel =
-                new JPanel(new GridBagLayout());
-
-        formPanel.setBackground(
-                new Color(235, 235, 235)
+        header.add(
+                title
         );
 
-        formPanel.setAlignmentX(
-                Component.CENTER_ALIGNMENT
+        header.add(
+                Box.createVerticalStrut(
+                        5
+                )
+        );
+
+        header.add(
+                subtitle
+        );
+
+        // FORM
+
+        JPanel card =
+                new JPanel(
+                        new GridBagLayout()
+                );
+
+        card.setBackground(
+                Color.WHITE
+        );
+
+        card.setBorder(
+                new EmptyBorder(
+                        20,
+                        20,
+                        20,
+                        20
+                )
         );
 
         GridBagConstraints gbc =
@@ -128,152 +179,95 @@ public class UserProfileForm extends JFrame {
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-
-        gbc.weightx = 1.0;
+        gbc.weightx = 1;
 
         gbc.fill =
                 GridBagConstraints.HORIZONTAL;
 
-        gbc.anchor =
-                GridBagConstraints.WEST;
-
-        // ---------------- AGE ----------------
-
-        JLabel ageLabel =
-                new JLabel("Age");
-
-        ageLabel.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        14
-                )
-        );
-
         gbc.insets =
-                new Insets(0, 0, 6, 0);
+                new Insets(
+                        6,
+                        0,
+                        6,
+                        0
+                );
 
-        formPanel.add(
-                ageLabel,
+        // AGE
+
+        card.add(
+                createLabel(
+                        "Age"
+                ),
                 gbc
         );
 
         gbc.gridy++;
 
         ageField =
-                createInputField();
+                createField();
 
-        gbc.insets =
-                new Insets(0, 0, 0, 0);
-
-        formPanel.add(
+        card.add(
                 ageField,
                 gbc
         );
 
-        // ---------------- HEIGHT ----------------
+        // HEIGHT
 
         gbc.gridy++;
 
-        gbc.insets =
-                new Insets(18, 0, 6, 0);
-
-        JLabel heightLabel =
-                new JLabel("Height (inches)");
-
-        heightLabel.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        14
-                )
-        );
-
-        formPanel.add(
-                heightLabel,
+        card.add(
+                createLabel(
+                        "Height (inches)"
+                ),
                 gbc
         );
 
         gbc.gridy++;
 
-        gbc.insets =
-                new Insets(0, 0, 0, 0);
-
         heightField =
-                createInputField();
+                createField();
 
-        formPanel.add(
+        card.add(
                 heightField,
                 gbc
         );
 
-        // ---------------- WEIGHT ----------------
+        // WEIGHT
 
         gbc.gridy++;
 
-        gbc.insets =
-                new Insets(18, 0, 6, 0);
-
-        JLabel weightLabel =
-                new JLabel("Weight (lbs)");
-
-        weightLabel.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        14
-                )
-        );
-
-        formPanel.add(
-                weightLabel,
+        card.add(
+                createLabel(
+                        "Current Weight (lbs)"
+                ),
                 gbc
         );
 
         gbc.gridy++;
 
-        gbc.insets =
-                new Insets(0, 0, 0, 0);
-
         weightField =
-                createInputField();
+                createField();
 
-        formPanel.add(
+        card.add(
                 weightField,
                 gbc
         );
 
-        // ---------------- ACTIVITY LEVEL ----------------
+        // ACTIVITY
 
         gbc.gridy++;
 
-        gbc.insets =
-                new Insets(18, 0, 6, 0);
-
-        JLabel activityLabel =
-                new JLabel("Activity Level");
-
-        activityLabel.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        14
-                )
-        );
-
-        formPanel.add(
-                activityLabel,
+        card.add(
+                createLabel(
+                        "Activity Level"
+                ),
                 gbc
         );
 
         gbc.gridy++;
 
-        gbc.insets =
-                new Insets(0, 0, 0, 0);
-
         String[] activityLevels = {
-
-                "Select activity level",
+                "Select activity level...",
                 "Sedentary",
                 "Lightly Active",
                 "Moderately Active",
@@ -287,170 +281,158 @@ public class UserProfileForm extends JFrame {
 
         activityLevelBox.setPreferredSize(
                 new Dimension(
-                        300,
-                        40
+                        500,
+                        38
                 )
         );
 
-        formPanel.add(
+        card.add(
                 activityLevelBox,
                 gbc
         );
 
-        // ---------------- SAVE BUTTON ----------------
+        // BUTTONS
 
-        saveButton =
-                new JButton("SAVE PROFILE");
+        JPanel buttons =
+                new JPanel(
+                        new GridLayout(
+                                1,
+                                2,
+                                12,
+                                0
+                        )
+                );
 
-        saveButton.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        15
-                )
+        buttons.setOpaque(
+                false
         );
+
+        JButton closeButton =
+                new JButton(
+                        "Close"
+                );
+
+        JButton saveButton =
+                new JButton(
+                        "Save Profile"
+                );
 
         saveButton.setForeground(
                 Color.WHITE
         );
 
         saveButton.setBackground(
-                new Color(11, 31, 58)
+                NAVY
         );
 
-        // Helps the button display correctly on macOS
-        saveButton.setOpaque(true);
-        saveButton.setContentAreaFilled(true);
-        saveButton.setBorderPainted(false);
-        saveButton.setFocusPainted(false);
+        saveButton.setOpaque(
+                true
+        );
 
-        saveButton.setPreferredSize(
-                new Dimension(
-                        300,
-                        42
+        saveButton.setBorderPainted(
+                false
+        );
+
+        saveButton.setFocusPainted(
+                false
+        );
+
+        saveButton.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        14
                 )
         );
 
-        saveButton.setMaximumSize(
-                new Dimension(
-                        300,
-                        42
+        closeButton.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        14
                 )
         );
 
-        saveButton.setMinimumSize(
-                new Dimension(
-                        300,
-                        42
-                )
-        );
-
-        saveButton.setAlignmentX(
-                Component.CENTER_ALIGNMENT
+        closeButton.addActionListener(
+                e -> dispose()
         );
 
         saveButton.addActionListener(
                 e -> saveProfile()
         );
 
-        // ---------------- MESSAGE LABEL ----------------
-
-        messageLabel =
-                new JLabel(" ");
-
-        messageLabel.setFont(
-                new Font(
-                        "Arial",
-                        Font.PLAIN,
-                        13
-                )
+        buttons.add(
+                closeButton
         );
 
-        messageLabel.setAlignmentX(
-                Component.CENTER_ALIGNMENT
-        );
-
-        // ---------------- ADD COMPONENTS ----------------
-
-        profileCard.add(
-                titleLabel
-        );
-
-        profileCard.add(
-                Box.createVerticalStrut(7)
-        );
-
-        profileCard.add(
-                subtitleLabel
-        );
-
-        profileCard.add(
-                Box.createVerticalStrut(25)
-        );
-
-        profileCard.add(
-                formPanel
-        );
-
-        profileCard.add(
-                Box.createVerticalStrut(25)
-        );
-
-        profileCard.add(
+        buttons.add(
                 saveButton
         );
 
-        profileCard.add(
-                Box.createVerticalStrut(12)
+        page.add(
+                header,
+                BorderLayout.NORTH
         );
 
-        profileCard.add(
-                messageLabel
+        page.add(
+                card,
+                BorderLayout.CENTER
         );
 
-        // Add card to background
-        backgroundPanel.add(
-                profileCard
+        page.add(
+                buttons,
+                BorderLayout.SOUTH
         );
 
-        // Add background to window
         add(
-                backgroundPanel
+                page
         );
     }
 
-    // Creates matching input fields
-    private JTextField createInputField() {
+    // =====================================================
+    // LOAD
+    // =====================================================
 
-        JTextField field =
-                new JTextField();
+    private void loadExistingProfile() {
 
-        field.setPreferredSize(
-                new Dimension(
-                        300,
-                        40
+        UserProfile profile =
+                loggedInUser
+                        .getProfile();
+
+        if (
+                profile == null
+        ) {
+
+            return;
+        }
+
+        ageField.setText(
+                String.valueOf(
+                        profile.getAge()
                 )
         );
 
-        field.setFont(
-                new Font(
-                        "Arial",
-                        Font.PLAIN,
-                        14
+        heightField.setText(
+                String.valueOf(
+                        profile.getHeight()
                 )
         );
 
-        field.setBorder(
-                BorderFactory.createLineBorder(
-                        Color.BLACK,
-                        1
+        weightField.setText(
+                String.valueOf(
+                        profile.getWeight()
                 )
         );
 
-        return field;
+        activityLevelBox.setSelectedItem(
+                profile.getActivityLevel()
+        );
     }
 
-    // Validates and creates the user's profile
+    // =====================================================
+    // SAVE
+    // =====================================================
+
     private void saveProfile() {
 
         try {
@@ -476,95 +458,121 @@ public class UserProfileForm extends JFrame {
                                     .trim()
                     );
 
+            if (
+                    age < 13
+                            ||
+                    age > 120
+            ) {
+
+                showError(
+                        "Enter a valid age."
+                );
+
+                return;
+            }
+
+            if (
+                    height < 36
+                            ||
+                    height > 96
+            ) {
+
+                showError(
+                        "Enter a valid height in inches."
+                );
+
+                return;
+            }
+
+            if (
+                    weight < 50
+                            ||
+                    weight > 1000
+            ) {
+
+                showError(
+                        "Enter a valid weight."
+                );
+
+                return;
+            }
+
+            if (
+                    activityLevelBox
+                            .getSelectedIndex()
+                            ==
+                    0
+            ) {
+
+                showError(
+                        "Choose an activity level."
+                );
+
+                return;
+            }
+
             String activityLevel =
                     (String)
                             activityLevelBox
                                     .getSelectedItem();
 
-            // Check for invalid numbers
-            if (
-                    age <= 0
-                            ||
-                    height <= 0
-                            ||
-                    weight <= 0
-            ) {
-
-                showError(
-                        "Please enter valid positive values."
-                );
-
-                return;
-            }
-
-            // Make sure activity level was selected
-            if (
-                    activityLevelBox
-                            .getSelectedIndex()
-                            == 0
-            ) {
-
-                showError(
-                        "Please select an activity level."
-                );
-
-                return;
-            }
-
-            // Temporary profile ID
-            int profileId = 1;
-
-            // Create the UserProfile object
             UserProfile profile =
-                    new UserProfile(
-                            profileId,
-                            userId,
-                            age,
-                            height,
-                            weight,
-                            activityLevel
-                    );
+                    loggedInUser
+                            .getProfile();
 
-            // Success message
-            messageLabel.setForeground(
-                    new Color(
-                            30,
-                            130,
-                            70
-                    )
+            // CREATE PROFILE
+
+            if (
+                    profile == null
+            ) {
+
+                profile =
+                        new UserProfile(
+                                loggedInUser
+                                        .getUserId(),
+                                loggedInUser
+                                        .getUserId(),
+                                age,
+                                height,
+                                weight,
+                                activityLevel
+                        );
+
+                loggedInUser.setProfile(
+                        profile
+                );
+
+            } else {
+
+                // UPDATE EXISTING PROFILE
+
+                profile.setAge(
+                        age
+                );
+
+                profile.setHeight(
+                        height
+                );
+
+                profile.setWeight(
+                        weight
+                );
+
+                profile.setActivityLevel(
+                        activityLevel
+                );
+            }
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Profile saved successfully.",
+                    "Profile Saved",
+                    JOptionPane.INFORMATION_MESSAGE
             );
 
-            messageLabel.setText(
-                    "Profile saved successfully!"
-            );
-
-            // Temporary testing output
-            System.out.println(
-                    "Profile created for User ID: "
-                            + profile.getUserId()
-            );
-
-            System.out.println(
-                    "Age: "
-                            + profile.getAge()
-            );
-
-            System.out.println(
-                    "Height: "
-                            + profile.getHeight()
-            );
-
-            System.out.println(
-                    "Weight: "
-                            + profile.getWeight()
-            );
-
-            System.out.println(
-                    "Activity Level: "
-                            + profile.getActivityLevel()
-            );
-
-        } catch (NumberFormatException exception) {
+        } catch (
+                NumberFormatException exception
+        ) {
 
             showError(
                     "Age, height, and weight must be numbers."
@@ -572,19 +580,66 @@ public class UserProfileForm extends JFrame {
         }
     }
 
-    // Displays validation errors
-    private void showError(String message) {
+    // =====================================================
+    // HELPERS
+    // =====================================================
 
-        messageLabel.setForeground(
-                new Color(
-                        180,
-                        40,
-                        40
+    private JLabel createLabel(
+            String text
+    ) {
+
+        JLabel label =
+                new JLabel(
+                        text
+                );
+
+        label.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        13
                 )
         );
 
-        messageLabel.setText(
-                message
+        label.setForeground(
+                NAVY
+        );
+
+        return label;
+    }
+
+    private JTextField createField() {
+
+        JTextField field =
+                new JTextField();
+
+        field.setPreferredSize(
+                new Dimension(
+                        500,
+                        38
+                )
+        );
+
+        field.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        14
+                )
+        );
+
+        return field;
+    }
+
+    private void showError(
+            String message
+    ) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Invalid Profile",
+                JOptionPane.ERROR_MESSAGE
         );
     }
 }

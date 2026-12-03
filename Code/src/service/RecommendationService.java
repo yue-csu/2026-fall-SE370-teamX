@@ -4,10 +4,6 @@ import model.UserProfile;
 
 public class RecommendationService {
 
-    // =====================================================
-    // RECOMMENDATION RESULT
-    // =====================================================
-
     public static class GoalRecommendation {
 
         private final int dailySteps;
@@ -22,10 +18,17 @@ public class RecommendationService {
                 int weeklyWorkouts
         ) {
 
-            this.dailySteps = dailySteps;
-            this.dailyCalories = dailyCalories;
-            this.dailyProtein = dailyProtein;
-            this.weeklyWorkouts = weeklyWorkouts;
+            this.dailySteps =
+                    dailySteps;
+
+            this.dailyCalories =
+                    dailyCalories;
+
+            this.dailyProtein =
+                    dailyProtein;
+
+            this.weeklyWorkouts =
+                    weeklyWorkouts;
         }
 
         public int getDailySteps() {
@@ -46,7 +49,7 @@ public class RecommendationService {
     }
 
     // =====================================================
-    // CALCULATE GOALS
+    // BACKWARD COMPATIBILITY
     // =====================================================
 
     public GoalRecommendation calculateGoals(
@@ -54,10 +57,29 @@ public class RecommendationService {
             String fitnessGoal
     ) {
 
-        if (profile == null) {
+        return calculateGoals(
+                profile,
+                fitnessGoal,
+                profile.getWeight()
+        );
+    }
+
+    // =====================================================
+    // PERSONALIZED GOAL CALCULATION
+    // =====================================================
+
+    public GoalRecommendation calculateGoals(
+            UserProfile profile,
+            String fitnessGoal,
+            double targetWeight
+    ) {
+
+        if (
+                profile == null
+        ) {
 
             throw new IllegalArgumentException(
-                    "A user profile is required."
+                    "Profile is required."
             );
         }
 
@@ -68,21 +90,29 @@ public class RecommendationService {
         ) {
 
             throw new IllegalArgumentException(
-                    "A fitness goal is required."
+                    "Fitness goal is required."
             );
         }
 
-        double weight =
+        if (
+                targetWeight <= 0
+        ) {
+
+            throw new IllegalArgumentException(
+                    "Target weight must be greater than zero."
+            );
+        }
+
+        double currentWeight =
                 profile.getWeight();
 
         String activityLevel =
                 profile.getActivityLevel();
 
         // =================================================
-        // ESTIMATED MAINTENANCE CALORIES
+        // ACTIVITY MULTIPLIER
         //
-        // Simple class-project estimate based on body weight
-        // and activity level.
+        // This is intentionally simple for the class project.
         // =================================================
 
         double caloriesPerPound;
@@ -93,7 +123,8 @@ public class RecommendationService {
                 )
         ) {
 
-            caloriesPerPound = 12.0;
+            caloriesPerPound =
+                    12.0;
 
         } else if (
                 "Lightly Active".equalsIgnoreCase(
@@ -101,7 +132,8 @@ public class RecommendationService {
                 )
         ) {
 
-            caloriesPerPound = 13.0;
+            caloriesPerPound =
+                    13.0;
 
         } else if (
                 "Moderately Active".equalsIgnoreCase(
@@ -109,7 +141,8 @@ public class RecommendationService {
                 )
         ) {
 
-            caloriesPerPound = 14.0;
+            caloriesPerPound =
+                    14.0;
 
         } else if (
                 "Very Active".equalsIgnoreCase(
@@ -117,18 +150,27 @@ public class RecommendationService {
                 )
         ) {
 
-            caloriesPerPound = 15.0;
+            caloriesPerPound =
+                    15.0;
 
         } else {
 
-            caloriesPerPound = 13.0;
+            caloriesPerPound =
+                    13.0;
         }
 
         int maintenanceCalories =
                 roundToNearest50(
-                        weight
+                        currentWeight
                                 *
                         caloriesPerPound
+                );
+
+        double weightDifference =
+                Math.abs(
+                        targetWeight
+                                -
+                        currentWeight
                 );
 
         int calories;
@@ -146,15 +188,26 @@ public class RecommendationService {
                 )
         ) {
 
+            int deficit =
+                    250
+                            +
+                    (int)
+                            Math.min(
+                                    250,
+                                    weightDifference
+                                            *
+                                    10
+                            );
+
             calories =
                     maintenanceCalories
                             -
-                    300;
+                    deficit;
 
             protein =
                     (int)
                             Math.round(
-                                    weight
+                                    targetWeight
                                             *
                                     0.8
                             );
@@ -176,15 +229,28 @@ public class RecommendationService {
                 )
         ) {
 
+            int surplus =
+                    150
+                            +
+                    (int)
+                            Math.min(
+                                    200,
+                                    weightDifference
+                                            *
+                                    8
+                            );
+
             calories =
                     maintenanceCalories
                             +
-                    250;
+                    surplus;
 
             protein =
                     (int)
                             Math.round(
-                                    weight
+                                    targetWeight
+                                            *
+                                    0.9
                             );
 
             steps =
@@ -195,18 +261,31 @@ public class RecommendationService {
         }
 
         // =================================================
-        // MAINTAIN
+        // MAINTAIN WEIGHT
         // =================================================
 
         else {
 
+            double planningWeight =
+                    (
+                            currentWeight
+                                    +
+                            targetWeight
+                    )
+                            /
+                    2.0;
+
             calories =
-                    maintenanceCalories;
+                    roundToNearest50(
+                            planningWeight
+                                    *
+                            caloriesPerPound
+                    );
 
             protein =
                     (int)
                             Math.round(
-                                    weight
+                                    targetWeight
                                             *
                                     0.75
                             );
@@ -218,36 +297,17 @@ public class RecommendationService {
                     4;
         }
 
-        // =================================================
-        // ACTIVITY ADJUSTMENTS
-        // =================================================
-
-        if (
-                "Sedentary".equalsIgnoreCase(
-                        activityLevel
-                )
-        ) {
-
-            steps += 1000;
-
-        } else if (
-                "Very Active".equalsIgnoreCase(
-                        activityLevel
-                )
-        ) {
-
-            steps =
-                    Math.max(
-                            7000,
-                            steps - 1000
-                    );
-        }
-
-        // Safety floor for this class-project calculator.
+        // Prevent obviously unusable values.
         calories =
                 Math.max(
                         calories,
                         1200
+                );
+
+        protein =
+                Math.max(
+                        protein,
+                        1
                 );
 
         return new GoalRecommendation(
@@ -259,7 +319,7 @@ public class RecommendationService {
     }
 
     // =====================================================
-    // ROUND CALORIES
+    // ROUNDING
     // =====================================================
 
     private int roundToNearest50(
@@ -269,7 +329,9 @@ public class RecommendationService {
         return (int)
                 (
                         Math.round(
-                                value / 50.0
+                                value
+                                        /
+                                50.0
                         )
                                 *
                         50

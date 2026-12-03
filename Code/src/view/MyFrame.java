@@ -27,7 +27,9 @@ public class MyFrame extends JFrame {
                 loggedInUser;
 
         ContentPanel content =
-                new ContentPanel();
+                new ContentPanel(
+                        loggedInUser
+                );
 
         NavPanel navigation =
                 new NavPanel(
@@ -62,9 +64,7 @@ public class MyFrame extends JFrame {
                 JFrame.EXIT_ON_CLOSE
         );
 
-        setResizable(
-                false
-        );
+        setResizable(false);
 
         setSize(
                 1300,
@@ -85,18 +85,10 @@ public class MyFrame extends JFrame {
                 BorderLayout.CENTER
         );
 
-        setLocationRelativeTo(
-                null
-        );
+        setLocationRelativeTo(null);
 
-        setVisible(
-                true
-        );
+        setVisible(true);
     }
-
-    // =====================================================
-    // HEADER
-    // =====================================================
 
     private JPanel createHeader() {
 
@@ -118,16 +110,10 @@ public class MyFrame extends JFrame {
                 )
         );
 
-        // =================================================
-        // LEFT SIDE
-        // =================================================
-
         JPanel textPanel =
                 new JPanel();
 
-        textPanel.setOpaque(
-                false
-        );
+        textPanel.setOpaque(false);
 
         textPanel.setLayout(
                 new BoxLayout(
@@ -187,10 +173,6 @@ public class MyFrame extends JFrame {
                 welcome
         );
 
-        // =================================================
-        // USER SETTINGS BUTTON
-        // =================================================
-
         JButton userButton =
                 new JButton(
                         loggedInUser.getName()
@@ -211,24 +193,14 @@ public class MyFrame extends JFrame {
         );
 
         userButton.setBackground(
-                new Color(
-                        244,
-                        247,
-                        251
-                )
+                PAGE_BACKGROUND
         );
 
-        userButton.setOpaque(
-                true
-        );
+        userButton.setOpaque(true);
 
-        userButton.setFocusPainted(
-                false
-        );
+        userButton.setFocusPainted(false);
 
-        userButton.setBorderPainted(
-                false
-        );
+        userButton.setBorderPainted(false);
 
         userButton.setCursor(
                 new Cursor(
@@ -244,10 +216,6 @@ public class MyFrame extends JFrame {
                         16
                 )
         );
-
-        // =================================================
-        // SETTINGS MENU
-        // =================================================
 
         JPopupMenu settingsMenu =
                 new JPopupMenu();
@@ -282,10 +250,6 @@ public class MyFrame extends JFrame {
                         userButton.getHeight()
                 )
         );
-
-        // =================================================
-        // ADD TO HEADER
-        // =================================================
 
         header.add(
                 textPanel,

@@ -20,8 +20,11 @@ public class UserProfileForm extends JFrame {
 
     private final User loggedInUser;
 
-    private JTextField ageField;
-    private JTextField heightField;
+    private JSpinner ageSpinner;
+
+    private JComboBox<Integer> feetBox;
+    private JComboBox<Integer> inchesBox;
+
     private JTextField weightField;
 
     private JComboBox<String> activityLevelBox;
@@ -37,9 +40,7 @@ public class UserProfileForm extends JFrame {
 
         loadExistingProfile();
 
-        setVisible(
-                true
-        );
+        setVisible(true);
     }
 
     // =====================================================
@@ -53,27 +54,23 @@ public class UserProfileForm extends JFrame {
         );
 
         setSize(
-                600,
-                550
+                560,
+                560
         );
 
         setDefaultCloseOperation(
                 JFrame.DISPOSE_ON_CLOSE
         );
 
-        setLocationRelativeTo(
-                null
-        );
+        setResizable(false);
 
-        setResizable(
-                false
-        );
+        setLocationRelativeTo(null);
 
         JPanel page =
                 new JPanel(
                         new BorderLayout(
                                 0,
-                                16
+                                18
                         )
                 );
 
@@ -84,20 +81,40 @@ public class UserProfileForm extends JFrame {
         page.setBorder(
                 new EmptyBorder(
                         24,
-                        30,
+                        28,
                         24,
-                        30
+                        28
                 )
         );
 
-        // HEADER
+        page.add(
+                createHeader(),
+                BorderLayout.NORTH
+        );
+
+        page.add(
+                createForm(),
+                BorderLayout.CENTER
+        );
+
+        page.add(
+                createButtons(),
+                BorderLayout.SOUTH
+        );
+
+        add(page);
+    }
+
+    // =====================================================
+    // HEADER
+    // =====================================================
+
+    private JPanel createHeader() {
 
         JPanel header =
                 new JPanel();
 
-        header.setOpaque(
-                false
-        );
+        header.setOpaque(false);
 
         header.setLayout(
                 new BoxLayout(
@@ -125,7 +142,7 @@ public class UserProfileForm extends JFrame {
 
         JLabel subtitle =
                 new JLabel(
-                        "Used to personalize your goals and recommendations."
+                        "Your profile helps create personalized fitness recommendations."
                 );
 
         subtitle.setFont(
@@ -154,12 +171,17 @@ public class UserProfileForm extends JFrame {
                 subtitle
         );
 
-        // FORM
+        return header;
+    }
+
+    // =====================================================
+    // FORM
+    // =====================================================
+
+    private JPanel createForm() {
 
         JPanel card =
-                new JPanel(
-                        new GridBagLayout()
-                );
+                new JPanel();
 
         card.setBackground(
                 Color.WHITE
@@ -174,126 +196,144 @@ public class UserProfileForm extends JFrame {
                 )
         );
 
-        GridBagConstraints gbc =
-                new GridBagConstraints();
+        card.setLayout(
+                new BoxLayout(
+                        card,
+                        BoxLayout.Y_AXIS
+                )
+        );
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 1;
-
-        gbc.fill =
-                GridBagConstraints.HORIZONTAL;
-
-        gbc.insets =
-                new Insets(
-                        6,
-                        0,
-                        6,
-                        0
-                );
-
+        // =================================================
         // AGE
+        // =================================================
 
-        card.add(
-                createLabel(
+        JLabel ageLabel =
+                createFieldLabel(
                         "Age"
-                ),
-                gbc
-        );
-
-        gbc.gridy++;
-
-        ageField =
-                createField();
-
-        card.add(
-                ageField,
-                gbc
-        );
-
-        // HEIGHT
-
-        gbc.gridy++;
-
-        card.add(
-                createLabel(
-                        "Height (inches)"
-                ),
-                gbc
-        );
-
-        gbc.gridy++;
-
-        heightField =
-                createField();
-
-        card.add(
-                heightField,
-                gbc
-        );
-
-        // WEIGHT
-
-        gbc.gridy++;
-
-        card.add(
-                createLabel(
-                        "Current Weight (lbs)"
-                ),
-                gbc
-        );
-
-        gbc.gridy++;
-
-        weightField =
-                createField();
-
-        card.add(
-                weightField,
-                gbc
-        );
-
-        // ACTIVITY
-
-        gbc.gridy++;
-
-        card.add(
-                createLabel(
-                        "Activity Level"
-                ),
-                gbc
-        );
-
-        gbc.gridy++;
-
-        String[] activityLevels = {
-                "Select activity level...",
-                "Sedentary",
-                "Lightly Active",
-                "Moderately Active",
-                "Very Active"
-        };
-
-        activityLevelBox =
-                new JComboBox<>(
-                        activityLevels
                 );
 
-        activityLevelBox.setPreferredSize(
+        ageLabel.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        ageSpinner =
+                new JSpinner(
+                        new SpinnerNumberModel(
+                                18,
+                                13,
+                                100,
+                                1
+                        )
+                );
+
+        ageSpinner.setMaximumSize(
                 new Dimension(
-                        500,
+                        Integer.MAX_VALUE,
                         38
                 )
         );
 
-        card.add(
-                activityLevelBox,
-                gbc
+        ageSpinner.setAlignmentX(
+                Component.LEFT_ALIGNMENT
         );
 
-        // BUTTONS
+        card.add(
+                ageLabel
+        );
 
-        JPanel buttons =
+        card.add(
+                Box.createVerticalStrut(
+                        6
+                )
+        );
+
+        card.add(
+                ageSpinner
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        16
+                )
+        );
+
+        // =================================================
+        // HEIGHT
+        // =================================================
+
+        JLabel heightLabel =
+                createFieldLabel(
+                        "Height"
+                );
+
+        heightLabel.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        JLabel heightHelp =
+                new JLabel(
+                        "Enter your height in feet and inches."
+                );
+
+        heightHelp.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        11
+                )
+        );
+
+        heightHelp.setForeground(
+                TEXT_MUTED
+        );
+
+        heightHelp.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        Integer[] feetOptions = {
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+        };
+
+        Integer[] inchOptions = {
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+        };
+
+        feetBox =
+                new JComboBox<>(
+                        feetOptions
+                );
+
+        inchesBox =
+                new JComboBox<>(
+                        inchOptions
+                );
+
+        feetBox.setSelectedItem(
+                5
+        );
+
+        inchesBox.setSelectedItem(
+                8
+        );
+
+        JPanel heightRow =
                 new JPanel(
                         new GridLayout(
                                 1,
@@ -303,94 +343,225 @@ public class UserProfileForm extends JFrame {
                         )
                 );
 
-        buttons.setOpaque(
-                false
+        heightRow.setOpaque(false);
+
+        heightRow.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        65
+                )
         );
 
-        JButton closeButton =
-                new JButton(
-                        "Close"
+        heightRow.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        heightRow.add(
+                createHeightField(
+                        "Feet",
+                        feetBox
+                )
+        );
+
+        heightRow.add(
+                createHeightField(
+                        "Inches",
+                        inchesBox
+                )
+        );
+
+        card.add(
+                heightLabel
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        3
+                )
+        );
+
+        card.add(
+                heightHelp
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        8
+                )
+        );
+
+        card.add(
+                heightRow
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        16
+                )
+        );
+
+        // =================================================
+        // WEIGHT
+        // =================================================
+
+        JLabel weightLabel =
+                createFieldLabel(
+                        "Current Weight (lbs)"
                 );
 
-        JButton saveButton =
-                new JButton(
-                        "Save Profile"
-                );
-
-        saveButton.setForeground(
-                Color.WHITE
+        weightLabel.setAlignmentX(
+                Component.LEFT_ALIGNMENT
         );
 
-        saveButton.setBackground(
-                NAVY
+        weightField =
+                new JTextField();
+
+        weightField.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        38
+                )
         );
 
-        saveButton.setOpaque(
-                true
-        );
-
-        saveButton.setBorderPainted(
-                false
-        );
-
-        saveButton.setFocusPainted(
-                false
-        );
-
-        saveButton.setFont(
+        weightField.setFont(
                 new Font(
                         "Arial",
-                        Font.BOLD,
+                        Font.PLAIN,
                         14
                 )
         );
 
-        closeButton.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        14
+        weightField.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        card.add(
+                weightLabel
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        6
                 )
         );
 
-        closeButton.addActionListener(
-                e -> dispose()
+        card.add(
+                weightField
         );
 
-        saveButton.addActionListener(
-                e -> saveProfile()
+        card.add(
+                Box.createVerticalStrut(
+                        16
+                )
         );
 
-        buttons.add(
-                closeButton
+        // =================================================
+        // ACTIVITY LEVEL
+        // =================================================
+
+        JLabel activityLabel =
+                createFieldLabel(
+                        "Activity Level"
+                );
+
+        activityLabel.setAlignmentX(
+                Component.LEFT_ALIGNMENT
         );
 
-        buttons.add(
-                saveButton
+        String[] activityOptions = {
+                "Select activity level...",
+                "Sedentary",
+                "Lightly Active",
+                "Moderately Active",
+                "Very Active"
+        };
+
+        activityLevelBox =
+                new JComboBox<>(
+                        activityOptions
+                );
+
+        activityLevelBox.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        38
+                )
         );
 
-        page.add(
-                header,
-                BorderLayout.NORTH
+        activityLevelBox.setAlignmentX(
+                Component.LEFT_ALIGNMENT
         );
 
-        page.add(
-                card,
-                BorderLayout.CENTER
+        card.add(
+                activityLabel
         );
 
-        page.add(
-                buttons,
-                BorderLayout.SOUTH
+        card.add(
+                Box.createVerticalStrut(
+                        6
+                )
         );
 
-        add(
-                page
+        card.add(
+                activityLevelBox
         );
+
+        return card;
     }
 
     // =====================================================
-    // LOAD
+    // HEIGHT FIELD
+    // =====================================================
+
+    private JPanel createHeightField(
+            String labelText,
+            JComboBox<Integer> box
+    ) {
+
+        JPanel panel =
+                new JPanel();
+
+        panel.setOpaque(false);
+
+        panel.setLayout(
+                new BorderLayout(
+                        0,
+                        5
+                )
+        );
+
+        JLabel label =
+                new JLabel(
+                        labelText
+                );
+
+        label.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        12
+                )
+        );
+
+        label.setForeground(
+                NAVY
+        );
+
+        panel.add(
+                label,
+                BorderLayout.NORTH
+        );
+
+        panel.add(
+                box,
+                BorderLayout.CENTER
+        );
+
+        return panel;
+    }
+
+    // =====================================================
+    // LOAD PROFILE
     // =====================================================
 
     private void loadExistingProfile() {
@@ -406,31 +577,72 @@ public class UserProfileForm extends JFrame {
             return;
         }
 
-        ageField.setText(
-                String.valueOf(
-                        profile.getAge()
-                )
+        ageSpinner.setValue(
+                profile.getAge()
         );
 
-        heightField.setText(
-                String.valueOf(
-                        profile.getHeight()
-                )
-        );
+        // Height is stored internally as total inches.
+        int totalInches =
+                (int)
+                        Math.round(
+                                profile.getHeight()
+                        );
 
-        weightField.setText(
-                String.valueOf(
-                        profile.getWeight()
-                )
-        );
+        int feet =
+                totalInches / 12;
 
-        activityLevelBox.setSelectedItem(
+        int inches =
+                totalInches % 12;
+
+        if (
+                feet >= 3
+                        &&
+                feet <= 8
+        ) {
+
+            feetBox.setSelectedItem(
+                    feet
+            );
+        }
+
+        if (
+                inches >= 0
+                        &&
+                inches <= 11
+        ) {
+
+            inchesBox.setSelectedItem(
+                    inches
+            );
+        }
+
+        if (
+                profile.getWeight()
+                        >
+                0
+        ) {
+
+            weightField.setText(
+                    String.valueOf(
+                            profile.getWeight()
+                    )
+            );
+        }
+
+        if (
                 profile.getActivityLevel()
-        );
+                        !=
+                null
+        ) {
+
+            activityLevelBox.setSelectedItem(
+                    profile.getActivityLevel()
+            );
+        }
     }
 
     // =====================================================
-    // SAVE
+    // SAVE PROFILE
     // =====================================================
 
     private void saveProfile() {
@@ -438,18 +650,20 @@ public class UserProfileForm extends JFrame {
         try {
 
             int age =
-                    Integer.parseInt(
-                            ageField
-                                    .getText()
-                                    .trim()
-                    );
+                    ((Number)
+                            ageSpinner
+                                    .getValue())
+                            .intValue();
 
-            double height =
-                    Double.parseDouble(
-                            heightField
-                                    .getText()
-                                    .trim()
-                    );
+            int feet =
+                    (Integer)
+                            feetBox
+                                    .getSelectedItem();
+
+            int inches =
+                    (Integer)
+                            inchesBox
+                                    .getSelectedItem();
 
             double weight =
                     Double.parseDouble(
@@ -458,40 +672,17 @@ public class UserProfileForm extends JFrame {
                                     .trim()
                     );
 
+            String activityLevel =
+                    (String)
+                            activityLevelBox
+                                    .getSelectedItem();
+
             if (
-                    age < 13
-                            ||
-                    age > 120
+                    weight <= 0
             ) {
 
                 showError(
-                        "Enter a valid age."
-                );
-
-                return;
-            }
-
-            if (
-                    height < 36
-                            ||
-                    height > 96
-            ) {
-
-                showError(
-                        "Enter a valid height in inches."
-                );
-
-                return;
-            }
-
-            if (
-                    weight < 50
-                            ||
-                    weight > 1000
-            ) {
-
-                showError(
-                        "Enter a valid weight."
+                        "Weight must be greater than zero."
                 );
 
                 return;
@@ -505,22 +696,25 @@ public class UserProfileForm extends JFrame {
             ) {
 
                 showError(
-                        "Choose an activity level."
+                        "Choose your activity level."
                 );
 
                 return;
             }
 
-            String activityLevel =
-                    (String)
-                            activityLevelBox
-                                    .getSelectedItem();
+            // Store height as total inches.
+            double totalHeightInches =
+                    (
+                            feet
+                                    *
+                            12
+                    )
+                            +
+                    inches;
 
             UserProfile profile =
                     loggedInUser
                             .getProfile();
-
-            // CREATE PROFILE
 
             if (
                     profile == null
@@ -533,7 +727,7 @@ public class UserProfileForm extends JFrame {
                                 loggedInUser
                                         .getUserId(),
                                 age,
-                                height,
+                                totalHeightInches,
                                 weight,
                                 activityLevel
                         );
@@ -544,14 +738,12 @@ public class UserProfileForm extends JFrame {
 
             } else {
 
-                // UPDATE EXISTING PROFILE
-
                 profile.setAge(
                         age
                 );
 
                 profile.setHeight(
-                        height
+                        totalHeightInches
                 );
 
                 profile.setWeight(
@@ -571,20 +763,67 @@ public class UserProfileForm extends JFrame {
             );
 
         } catch (
-                NumberFormatException exception
+                NumberFormatException ex
         ) {
 
             showError(
-                    "Age, height, and weight must be numbers."
+                    "Enter a valid current weight."
             );
         }
     }
 
     // =====================================================
-    // HELPERS
+    // BUTTONS
     // =====================================================
 
-    private JLabel createLabel(
+    private JPanel createButtons() {
+
+        JPanel buttons =
+                new JPanel(
+                        new GridLayout(
+                                1,
+                                2,
+                                12,
+                                0
+                        )
+                );
+
+        buttons.setOpaque(false);
+
+        JButton closeButton =
+                new JButton(
+                        "Close"
+                );
+
+        JButton saveButton =
+                createPrimaryButton(
+                        "Save Profile"
+                );
+
+        closeButton.addActionListener(
+                e -> dispose()
+        );
+
+        saveButton.addActionListener(
+                e -> saveProfile()
+        );
+
+        buttons.add(
+                closeButton
+        );
+
+        buttons.add(
+                saveButton
+        );
+
+        return buttons;
+    }
+
+    // =====================================================
+    // UI HELPERS
+    // =====================================================
+
+    private JLabel createFieldLabel(
             String text
     ) {
 
@@ -608,27 +847,44 @@ public class UserProfileForm extends JFrame {
         return label;
     }
 
-    private JTextField createField() {
+    private JButton createPrimaryButton(
+            String text
+    ) {
 
-        JTextField field =
-                new JTextField();
+        JButton button =
+                new JButton(
+                        text
+                );
 
-        field.setPreferredSize(
-                new Dimension(
-                        500,
-                        38
-                )
+        button.setForeground(
+                Color.WHITE
         );
 
-        field.setFont(
+        button.setBackground(
+                NAVY
+        );
+
+        button.setOpaque(
+                true
+        );
+
+        button.setBorderPainted(
+                false
+        );
+
+        button.setFocusPainted(
+                false
+        );
+
+        button.setFont(
                 new Font(
                         "Arial",
-                        Font.PLAIN,
+                        Font.BOLD,
                         14
                 )
         );
 
-        return field;
+        return button;
     }
 
     private void showError(

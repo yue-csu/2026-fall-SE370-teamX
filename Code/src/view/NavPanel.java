@@ -1,12 +1,23 @@
 package view;
 
+import model.DailyRecord;
+import model.FoodEntry;
+import model.Goal;
 import model.User;
+
+import service.DailyRecommendationService;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+
+import java.time.LocalDate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class NavPanel extends JPanel {
 
@@ -25,6 +36,22 @@ public class NavPanel extends JPanel {
     private final ContentPanel contentPanel;
     private final User loggedInUser;
 
+    private final DailyRecommendationService
+            recommendationService;
+
+    private final List<String>
+            recommendations =
+            new ArrayList<>();
+
+    private int recommendationIndex =
+            0;
+
+    private JLabel recommendationMessage;
+    private JLabel recommendationCounter;
+
+    private JButton previousRecommendationButton;
+    private JButton nextRecommendationButton;
+
     public NavPanel(
             ContentPanel contentPanel,
             User loggedInUser
@@ -35,6 +62,9 @@ public class NavPanel extends JPanel {
 
         this.loggedInUser =
                 loggedInUser;
+
+        this.recommendationService =
+                new DailyRecommendationService();
 
         setPreferredSize(
                 new Dimension(
@@ -74,6 +104,16 @@ public class NavPanel extends JPanel {
                 createRecommendationCard(),
                 BorderLayout.SOUTH
         );
+
+        refreshRecommendations();
+
+        Timer timer =
+                new Timer(
+                        1000,
+                        e -> refreshRecommendations()
+                );
+
+        timer.start();
     }
 
     // =====================================================
@@ -85,9 +125,7 @@ public class NavPanel extends JPanel {
         JPanel panel =
                 new JPanel();
 
-        panel.setOpaque(
-                false
-        );
+        panel.setOpaque(false);
 
         panel.setLayout(
                 new BoxLayout(
@@ -156,9 +194,7 @@ public class NavPanel extends JPanel {
         JPanel wrapper =
                 new JPanel();
 
-        wrapper.setOpaque(
-                false
-        );
+        wrapper.setOpaque(false);
 
         wrapper.setLayout(
                 new BoxLayout(
@@ -213,8 +249,6 @@ public class NavPanel extends JPanel {
                         "Edit Goals"
                 );
 
-        // FITNESS
-
         fitnessButton.addActionListener(
                 e -> new InputWindow(
                         contentPanel,
@@ -222,36 +256,25 @@ public class NavPanel extends JPanel {
                 )
         );
 
-        // HEALTH
-
         healthButton.addActionListener(
-                e -> new InputWindow(
+                e -> new HealthWindow(
                         contentPanel,
-                        loggedInUser,
-                        "health"
+                        loggedInUser
                 )
         );
 
-        // MEASUREMENTS
-
-        measurementsButton
-                .addActionListener(
-                        e -> new InputWindow(
-                                contentPanel,
-                                loggedInUser,
-                                "measurements"
-                        )
-                );
-
-        // GOALS
+        measurementsButton.addActionListener(
+                e -> new MeasurementWindow(
+                        contentPanel,
+                        loggedInUser
+                )
+        );
 
         goalsButton.addActionListener(
                 e -> new GoalWindow(
                         loggedInUser
                 )
         );
-
-        // ADD BUTTONS
 
         wrapper.add(
                 sectionLabel
@@ -329,17 +352,11 @@ public class NavPanel extends JPanel {
                 NAVY_LIGHT
         );
 
-        button.setFocusPainted(
-                false
-        );
+        button.setFocusPainted(false);
 
-        button.setBorderPainted(
-                false
-        );
+        button.setBorderPainted(false);
 
-        button.setOpaque(
-                true
-        );
+        button.setOpaque(true);
 
         button.setHorizontalAlignment(
                 SwingConstants.LEFT
@@ -415,20 +432,34 @@ public class NavPanel extends JPanel {
                 );
 
         card.setLayout(
-                new BoxLayout(
-                        card,
-                        BoxLayout.Y_AXIS
+                new BorderLayout(
+                        0,
+                        8
                 )
         );
 
         card.setBorder(
                 new EmptyBorder(
-                        18,
-                        18,
-                        18,
-                        18
+                        14,
+                        14,
+                        14,
+                        14
                 )
         );
+
+        card.setPreferredSize(
+                new Dimension(
+                        200,
+                        175
+                )
+        );
+
+        JPanel titleRow =
+                new JPanel(
+                        new BorderLayout()
+                );
+
+        titleRow.setOpaque(false);
 
         JLabel title =
                 new JLabel(
@@ -447,48 +478,879 @@ public class NavPanel extends JPanel {
                 Color.WHITE
         );
 
-        JLabel message =
-                new JLabel(
-                        "<html>"
-                                +
-                        "Complete your profile, set "
-                                +
-                        "your fitness goal, and log "
-                                +
-                        "daily activity to receive "
-                                +
-                        "personalized recommendations."
-                                +
-                        "</html>"
+        JPanel arrowPanel =
+                new JPanel(
+                        new FlowLayout(
+                                FlowLayout.RIGHT,
+                                2,
+                                0
+                        )
                 );
 
-        message.setFont(
+        arrowPanel.setOpaque(false);
+
+        previousRecommendationButton =
+                createArrowButton(
+                        "‹"
+                );
+
+        nextRecommendationButton =
+                createArrowButton(
+                        "›"
+                );
+
+        previousRecommendationButton.addActionListener(
+                e -> previousRecommendation()
+        );
+
+        nextRecommendationButton.addActionListener(
+                e -> nextRecommendation()
+        );
+
+        arrowPanel.add(
+                previousRecommendationButton
+        );
+
+        arrowPanel.add(
+                nextRecommendationButton
+        );
+
+        titleRow.add(
+                title,
+                BorderLayout.WEST
+        );
+
+        titleRow.add(
+                arrowPanel,
+                BorderLayout.EAST
+        );
+
+        recommendationMessage =
+                new JLabel();
+
+        recommendationMessage.setVerticalAlignment(
+                SwingConstants.TOP
+        );
+
+        recommendationMessage.setFont(
                 new Font(
                         "Arial",
                         Font.PLAIN,
-                        12
+                        11
                 )
         );
 
-        message.setForeground(
+        recommendationMessage.setForeground(
+                TEXT_MUTED
+        );
+
+        recommendationCounter =
+                new JLabel(
+                        "",
+                        SwingConstants.CENTER
+                );
+
+        recommendationCounter.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        9
+                )
+        );
+
+        recommendationCounter.setForeground(
                 TEXT_MUTED
         );
 
         card.add(
-                title
+                titleRow,
+                BorderLayout.NORTH
         );
 
         card.add(
-                Box.createVerticalStrut(
-                        8
-                )
+                recommendationMessage,
+                BorderLayout.CENTER
         );
 
         card.add(
-                message
+                recommendationCounter,
+                BorderLayout.SOUTH
         );
 
         return card;
+    }
+
+    private JButton createArrowButton(
+            String text
+    ) {
+
+        JButton button =
+                new JButton(
+                        text
+                );
+
+        button.setForeground(
+                Color.WHITE
+        );
+
+        button.setBackground(
+                NAVY_LIGHT
+        );
+
+        button.setBorderPainted(false);
+
+        button.setFocusPainted(false);
+
+        button.setContentAreaFilled(false);
+
+        button.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        18
+                )
+        );
+
+        button.setMargin(
+                new Insets(
+                        0,
+                        4,
+                        0,
+                        4
+                )
+        );
+
+        button.setCursor(
+                new Cursor(
+                        Cursor.HAND_CURSOR
+                )
+        );
+
+        return button;
+    }
+
+    // =====================================================
+    // RECOMMENDATION CAROUSEL
+    // =====================================================
+
+    private void refreshRecommendations() {
+
+        List<String> updated =
+                buildRecommendations();
+
+        if (
+                updated.isEmpty()
+        ) {
+
+            updated.add(
+                    "<html>"
+                            +
+                    "Complete your profile and goals "
+                            +
+                    "to receive personalized recommendations."
+                            +
+                    "</html>"
+            );
+        }
+
+        boolean changed =
+                !updated.equals(
+                        recommendations
+                );
+
+        if (
+                changed
+        ) {
+
+            recommendations.clear();
+
+            recommendations.addAll(
+                    updated
+            );
+
+            if (
+                    recommendationIndex
+                            >=
+                    recommendations.size()
+            ) {
+
+                recommendationIndex =
+                        0;
+            }
+        }
+
+        showCurrentRecommendation();
+    }
+
+    private List<String> buildRecommendations() {
+
+        List<String> items =
+                new ArrayList<>();
+
+        if (
+                loggedInUser.getProfile()
+                        ==
+                null
+        ) {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Complete your profile</b><br><br>"
+                            +
+                    "Add your age, height, weight and activity level "
+                            +
+                    "to unlock personalized targets."
+                            +
+                    "</html>"
+            );
+
+            return items;
+        }
+
+        Goal goal =
+                loggedInUser
+                        .getGoal();
+
+        if (
+                goal == null
+                        ||
+                goal.getDailyStepGoal() <= 0
+                        ||
+                goal.getDailyCalorieGoal() <= 0
+                        ||
+                goal.getDailyProteinGoal() <= 0
+        ) {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Set your fitness goals</b><br><br>"
+                            +
+                    "Choose a fitness goal and target weight "
+                            +
+                    "to receive daily recommendations."
+                            +
+                    "</html>"
+            );
+
+            return items;
+        }
+
+        LocalDate today =
+                LocalDate.now();
+
+        DailyRecommendationService.DailyProgress progress =
+                recommendationService
+                        .getDailyProgress(
+                                loggedInUser,
+                                today
+                        );
+
+        // =================================================
+        // FOOD / PROTEIN
+        // =================================================
+
+        if (
+                progress.getProteinRemaining()
+                        >
+                0
+        ) {
+
+            List<FoodEntry> foods =
+                    recommendationService
+                            .getFoodSuggestions(
+                                    loggedInUser,
+                                    today,
+                                    1
+                            );
+
+            if (
+                    !foods.isEmpty()
+            ) {
+
+                FoodEntry food =
+                        foods.get(0);
+
+                double proteinEach =
+                        food.getProteinPerServing();
+
+                int servings =
+                        Math.max(
+                                1,
+                                (int)
+                                        Math.ceil(
+                                                progress
+                                                        .getProteinRemaining()
+                                                        /
+                                                proteinEach
+                                        )
+                        );
+
+                double proteinProvided =
+                        proteinEach
+                                *
+                        servings;
+
+                int caloriesProvided =
+                        food.getCaloriesPerServing()
+                                *
+                        servings;
+
+                String servingWord =
+                        servings == 1
+                                ?
+                        "serving"
+                                :
+                        "servings";
+
+                items.add(
+                        "<html>"
+                                +
+                        "<b>"
+                                +
+                        progress.getProteinRemaining()
+                                +
+                        "g protein left today</b>"
+                                +
+                        "<br><br>"
+                                +
+                        "Try "
+                                +
+                        servings
+                                +
+                        " "
+                                +
+                        servingWord
+                                +
+                        " of "
+                                +
+                        food.getName()
+                                +
+                        "."
+                                +
+                        "<br>"
+                                +
+                        String.format(
+                                "%.0fg protein",
+                                proteinProvided
+                        )
+                                +
+                        " • "
+                                +
+                        caloriesProvided
+                                +
+                        " cal"
+                                +
+                        "<br><br>"
+                                +
+                        "That would cover your remaining protein target."
+                                +
+                        "</html>"
+                );
+            }
+
+        } else {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Protein goal reached ✓</b>"
+                            +
+                    "<br><br>"
+                            +
+                    "You've reached today's protein target."
+                            +
+                    "</html>"
+            );
+        }
+
+        // =================================================
+        // WORKOUT REMINDER
+        // =================================================
+
+        DailyRecord todayRecord =
+                loggedInUser
+                        .getDailyRecord(
+                                today
+                        );
+
+        boolean workoutCompleted =
+                todayRecord != null
+                        &&
+                todayRecord
+                        .isWorkoutCompleted();
+
+        if (
+                !workoutCompleted
+        ) {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Haven't worked out today?</b>"
+                            +
+                    "<br><br>"
+                            +
+                    "Don't worry — you still have time."
+                            +
+                    "<br>"
+                            +
+                    progress.getWorkoutsRemaining()
+                            +
+                    " workout"
+                            +
+                    (
+                            progress.getWorkoutsRemaining() == 1
+                                    ?
+                            ""
+                                    :
+                            "s"
+                    )
+                            +
+                    " remaining this week."
+                            +
+                    "</html>"
+            );
+
+        } else {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Workout complete ✓</b>"
+                            +
+                    "<br><br>"
+                            +
+                    "Today's workout is counted."
+                            +
+                    "<br>"
+                            +
+                    progress.getWorkoutsRemaining()
+                            +
+                    " remaining this week."
+                            +
+                    "</html>"
+            );
+        }
+
+        // =================================================
+        // SUGGESTED WORKOUT
+        // =================================================
+
+        String currentFocus =
+                getTodayFocus();
+
+        if (
+                currentFocus == null
+        ) {
+
+            String suggested =
+                    suggestWorkout();
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Not sure what to hit today?</b>"
+                            +
+                    "<br><br>"
+                            +
+                    "Suggested workout:"
+                            +
+                    "<br>"
+                            +
+                    "<b>"
+                            +
+                    suggested
+                            +
+                    "</b>"
+                            +
+                    "<br><br>"
+                            +
+                    "Open Edit Fitness when you're ready."
+                            +
+                    "</html>"
+            );
+
+        } else {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Today's workout</b>"
+                            +
+                    "<br><br>"
+                            +
+                    currentFocus
+                            +
+                    "<br><br>"
+                            +
+                    "Keep building on today's session."
+                            +
+                    "</html>"
+            );
+        }
+
+        // =================================================
+        // STEPS
+        // =================================================
+
+        if (
+                progress.getStepsRemaining()
+                        >
+                0
+        ) {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>"
+                            +
+                    String.format(
+                            "%,d",
+                            progress.getStepsRemaining()
+                    )
+                            +
+                    " steps left</b>"
+                            +
+                    "<br><br>"
+                            +
+                    String.format(
+                            "%,d / %,d completed today.",
+                            progress.getStepsCompleted(),
+                            progress.getStepGoal()
+                    )
+                            +
+                    "<br><br>"
+                            +
+                    "A short walk can help close the gap."
+                            +
+                    "</html>"
+            );
+
+        } else {
+
+            items.add(
+                    "<html>"
+                            +
+                    "<b>Step goal reached ✓</b>"
+                            +
+                    "<br><br>"
+                            +
+                    "You've completed today's step goal."
+                            +
+                    "</html>"
+            );
+        }
+
+        return items;
+    }
+
+    // =====================================================
+    // WORKOUT SUGGESTION
+    // =====================================================
+
+    private String getTodayFocus() {
+
+        DailyRecord record =
+                loggedInUser
+                        .getDailyRecord(
+                                LocalDate.now()
+                        );
+
+        if (
+                record == null
+        ) {
+
+            return null;
+        }
+
+        String primary =
+                cleanFocus(
+                        record.getPrimaryFocus()
+                );
+
+        String secondary =
+                cleanFocus(
+                        record.getSecondaryFocus()
+                );
+
+        if (
+                primary == null
+        ) {
+
+            return null;
+        }
+
+        if (
+                secondary != null
+        ) {
+
+            return primary
+                    +
+            " + "
+                    +
+            secondary;
+        }
+
+        return primary;
+    }
+
+    private String suggestWorkout() {
+
+        String[] rotation = {
+                "Back + Biceps",
+                "Chest + Triceps",
+                "Legs",
+                "Shoulders + Core"
+        };
+
+        for (
+                String option
+                :
+                rotation
+        ) {
+
+            if (
+                    !wasRecentlyTrained(
+                            option
+                    )
+            ) {
+
+                return option;
+            }
+        }
+
+        return "Full Body";
+    }
+
+    private boolean wasRecentlyTrained(
+            String option
+    ) {
+
+        LocalDate today =
+                LocalDate.now();
+
+        String lowerOption =
+                option.toLowerCase();
+
+        for (
+                DailyRecord record
+                :
+                loggedInUser
+                        .getDailyRecords()
+        ) {
+
+            if (
+                    record
+                            .getDate()
+                            .isBefore(
+                                    today.minusDays(
+                                            4
+                                    )
+                            )
+            ) {
+
+                continue;
+            }
+
+            String primary =
+                    cleanFocus(
+                            record.getPrimaryFocus()
+                    );
+
+            String secondary =
+                    cleanFocus(
+                            record.getSecondaryFocus()
+                    );
+
+            String combined =
+                    (
+                            primary == null
+                                    ?
+                            ""
+                                    :
+                            primary
+                    )
+                            +
+                    " "
+                            +
+                    (
+                            secondary == null
+                                    ?
+                            ""
+                                    :
+                            secondary
+                    );
+
+            String lowerCombined =
+                    combined.toLowerCase();
+
+            String[] pieces =
+                    lowerOption.split(
+                            "\\+"
+                    );
+
+            boolean matches =
+                    true;
+
+            for (
+                    String piece
+                    :
+                    pieces
+            ) {
+
+                if (
+                        !lowerCombined.contains(
+                                piece.trim()
+                        )
+                ) {
+
+                    matches =
+                            false;
+
+                    break;
+                }
+            }
+
+            if (
+                    matches
+            ) {
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private String cleanFocus(
+            String focus
+    ) {
+
+        if (
+                focus == null
+        ) {
+
+            return null;
+        }
+
+        String cleaned =
+                focus.trim();
+
+        if (
+                cleaned.isEmpty()
+                        ||
+                cleaned
+                        .toLowerCase()
+                        .startsWith(
+                                "select"
+                        )
+                        ||
+                cleaned.equalsIgnoreCase(
+                        "None"
+                )
+        ) {
+
+            return null;
+        }
+
+        return cleaned;
+    }
+
+    // =====================================================
+    // CAROUSEL NAVIGATION
+    // =====================================================
+
+    private void previousRecommendation() {
+
+        if (
+                recommendations.isEmpty()
+        ) {
+
+            return;
+        }
+
+        recommendationIndex--;
+
+        if (
+                recommendationIndex < 0
+        ) {
+
+            recommendationIndex =
+                    recommendations.size()
+                            -
+                    1;
+        }
+
+        showCurrentRecommendation();
+    }
+
+    private void nextRecommendation() {
+
+        if (
+                recommendations.isEmpty()
+        ) {
+
+            return;
+        }
+
+        recommendationIndex =
+                (
+                        recommendationIndex
+                                +
+                        1
+                )
+                        %
+                recommendations.size();
+
+        showCurrentRecommendation();
+    }
+
+    private void showCurrentRecommendation() {
+
+        if (
+                recommendationMessage == null
+                        ||
+                recommendations.isEmpty()
+        ) {
+
+            return;
+        }
+
+        recommendationMessage.setText(
+                recommendations.get(
+                        recommendationIndex
+                )
+        );
+
+        recommendationCounter.setText(
+                (
+                        recommendationIndex
+                                +
+                        1
+                )
+                        +
+                " / "
+                        +
+                recommendations.size()
+        );
+
+        boolean hasMultiple =
+                recommendations.size()
+                        >
+                1;
+
+        previousRecommendationButton.setEnabled(
+                hasMultiple
+        );
+
+        nextRecommendationButton.setEnabled(
+                hasMultiple
+        );
+
+        revalidate();
+        repaint();
     }
 
     // =====================================================
@@ -512,9 +1374,7 @@ public class NavPanel extends JPanel {
             this.backgroundColor =
                     backgroundColor;
 
-            setOpaque(
-                    false
-            );
+            setOpaque(false);
         }
 
         @Override

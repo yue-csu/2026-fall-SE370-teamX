@@ -116,9 +116,7 @@ public class User {
                 );
 
         if (
-                existing
-                        !=
-                null
+                existing != null
         ) {
 
             return existing;

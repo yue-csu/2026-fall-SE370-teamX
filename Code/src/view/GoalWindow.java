@@ -1,5 +1,6 @@
 package view;
 
+import model.DailyRecord;
 import model.Goal;
 import model.User;
 import model.UserProfile;
@@ -9,7 +10,10 @@ import service.RecommendationService.GoalRecommendation;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+
 import java.awt.*;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 
 public class GoalWindow extends JFrame {
 
@@ -27,20 +31,21 @@ public class GoalWindow extends JFrame {
 
     private final User loggedInUser;
 
-    private final RecommendationService
-            recommendationService;
+    private final RecommendationService recommendationService;
 
     private JComboBox<String> fitnessGoalBox;
+    private JComboBox<Integer> weeklyWorkoutBox;
 
+    private JTextField targetWeightField;
     private JTextField stepsField;
     private JTextField caloriesField;
     private JTextField proteinField;
-    private JTextField targetWeightField;
-
-    private JSpinner weeklyWorkoutSpinner;
 
     private JLabel recommendationInfoLabel;
-    private JLabel currentWeightLabel;
+    private JLabel weeklyProgressLabel;
+    private JLabel weeklyRemainingLabel;
+
+    private JButton completedWorkoutButton;
 
     public GoalWindow(
             User loggedInUser
@@ -49,14 +54,14 @@ public class GoalWindow extends JFrame {
         this.loggedInUser =
                 loggedInUser;
 
-        recommendationService =
+        this.recommendationService =
                 new RecommendationService();
 
         buildWindow();
 
         loadExistingGoals();
 
-        addGoalListener();
+        updateWeeklyProgress();
 
         setVisible(true);
     }
@@ -105,28 +110,17 @@ public class GoalWindow extends JFrame {
                 )
         );
 
-        // HEADER
-
         page.add(
                 createHeader(),
                 BorderLayout.NORTH
         );
 
-        // SCROLLABLE CONTENT
-
-        JPanel content =
-                createContent();
-
         JScrollPane scrollPane =
                 new JScrollPane(
-                        content
+                        createContent()
                 );
 
         scrollPane.setBorder(null);
-
-        scrollPane.setBackground(
-                PAGE_BACKGROUND
-        );
 
         scrollPane
                 .getViewport()
@@ -148,8 +142,6 @@ public class GoalWindow extends JFrame {
                 scrollPane,
                 BorderLayout.CENTER
         );
-
-        // BUTTONS
 
         page.add(
                 createButtons(),
@@ -196,7 +188,7 @@ public class GoalWindow extends JFrame {
 
         JLabel subtitle =
                 new JLabel(
-                        "Choose your main goal and we'll suggest personalized daily targets."
+                        "Choose your fitness goal and target weight to generate suggested targets."
                 );
 
         subtitle.setFont(
@@ -242,26 +234,81 @@ public class GoalWindow extends JFrame {
                 )
         );
 
-        // =================================================
-        // MAIN FITNESS GOAL
-        // =================================================
+        content.add(
+                createGoalCard()
+        );
 
-        JPanel goalCard =
+        content.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        content.add(
+                createTargetWeightCard()
+        );
+
+        content.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        content.add(
+                createRecommendationCard()
+        );
+
+        content.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        content.add(
+                createDailyTargetsCard()
+        );
+
+        content.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        content.add(
+                createWeeklyWorkoutCard()
+        );
+
+        content.add(
+                Box.createVerticalStrut(
+                        10
+                )
+        );
+
+        return content;
+    }
+
+    // =====================================================
+    // MAIN GOAL
+    // =====================================================
+
+    private JPanel createGoalCard() {
+
+        JPanel card =
                 createCard();
 
-        goalCard.setLayout(
+        card.setLayout(
                 new BoxLayout(
-                        goalCard,
+                        card,
                         BoxLayout.Y_AXIS
                 )
         );
 
-        JLabel goalLabel =
+        JLabel label =
                 createFieldLabel(
                         "Main Fitness Goal"
                 );
 
-        goalLabel.setAlignmentX(
+        label.setAlignmentX(
                 Component.LEFT_ALIGNMENT
         );
 
@@ -288,44 +335,199 @@ public class GoalWindow extends JFrame {
                 Component.LEFT_ALIGNMENT
         );
 
-        goalCard.add(
-                goalLabel
+        fitnessGoalBox.addActionListener(
+                e -> {
+
+                    if (
+                            recommendationInfoLabel != null
+                                    &&
+                            fitnessGoalBox.getSelectedIndex() > 0
+                    ) {
+
+                        recommendationInfoLabel.setText(
+                                "<html>"
+                                        +
+                                "<b>Ready to calculate</b><br>"
+                                        +
+                                "Enter your target weight and click Generate Recommendations."
+                                        +
+                                "</html>"
+                        );
+                    }
+                }
         );
 
-        goalCard.add(
+        card.add(label);
+
+        card.add(
                 Box.createVerticalStrut(
                         8
                 )
         );
 
-        goalCard.add(
+        card.add(
                 fitnessGoalBox
         );
 
-        content.add(
-                goalCard
+        return card;
+    }
+
+    // =====================================================
+    // TARGET WEIGHT
+    // =====================================================
+
+    private JPanel createTargetWeightCard() {
+
+        JPanel card =
+                createCard();
+
+        card.setLayout(
+                new BoxLayout(
+                        card,
+                        BoxLayout.Y_AXIS
+                )
         );
 
-        content.add(
+        JLabel title =
+                createSectionTitle(
+                        "Your Target"
+                );
+
+        title.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        JLabel currentWeight =
+                new JLabel(
+                        getCurrentWeightText()
+                );
+
+        currentWeight.setForeground(
+                TEXT_MUTED
+        );
+
+        currentWeight.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        12
+                )
+        );
+
+        currentWeight.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        JLabel help =
+                new JLabel(
+                        "<html>"
+                                +
+                        "Your target weight is used when calculating "
+                                +
+                        "your calorie and protein recommendations."
+                                +
+                        "</html>"
+                );
+
+        help.setForeground(
+                TEXT_MUTED
+        );
+
+        help.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        12
+                )
+        );
+
+        help.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        targetWeightField =
+                createTextField();
+
+        JButton generateButton =
+                createPrimaryButton(
+                        "Generate Recommendations"
+                );
+
+        generateButton.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        generateButton.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        42
+                )
+        );
+
+        generateButton.addActionListener(
+                e -> calculateRecommendations()
+        );
+
+        card.add(title);
+
+        card.add(
+                Box.createVerticalStrut(
+                        5
+                )
+        );
+
+        card.add(currentWeight);
+
+        card.add(
+                Box.createVerticalStrut(
+                        4
+                )
+        );
+
+        card.add(help);
+
+        card.add(
                 Box.createVerticalStrut(
                         12
                 )
         );
 
-        // =================================================
-        // RECOMMENDATION INFO
-        // =================================================
+        card.add(
+                createFieldGroup(
+                        "Target Weight (lbs)",
+                        targetWeightField
+                )
+        );
 
-        JPanel recommendationCard =
+        card.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        card.add(
+                generateButton
+        );
+
+        return card;
+    }
+
+    // =====================================================
+    // RECOMMENDATION INFO
+    // =====================================================
+
+    private JPanel createRecommendationCard() {
+
+        JPanel card =
                 new JPanel(
                         new BorderLayout()
                 );
 
-        recommendationCard.setBackground(
+        card.setBackground(
                 LIGHT_BLUE
         );
 
-        recommendationCard.setBorder(
+        card.setBorder(
                 new EmptyBorder(
                         14,
                         16,
@@ -334,14 +536,14 @@ public class GoalWindow extends JFrame {
                 )
         );
 
-        recommendationCard.setMaximumSize(
+        card.setMaximumSize(
                 new Dimension(
                         Integer.MAX_VALUE,
-                        90
+                        95
                 )
         );
 
-        recommendationCard.setAlignmentX(
+        card.setAlignmentX(
                 Component.LEFT_ALIGNMENT
         );
 
@@ -351,7 +553,7 @@ public class GoalWindow extends JFrame {
                                 +
                         "<b>Personalized Recommendations</b><br>"
                                 +
-                        "Choose a fitness goal to calculate suggested targets."
+                        "Choose a goal and target weight to calculate suggested targets."
                                 +
                         "</html>"
                 );
@@ -368,189 +570,242 @@ public class GoalWindow extends JFrame {
                 NAVY
         );
 
-        recommendationCard.add(
+        card.add(
                 recommendationInfoLabel,
                 BorderLayout.CENTER
         );
 
-        content.add(
-                recommendationCard
-        );
+        return card;
+    }
 
-        content.add(
-                Box.createVerticalStrut(
-                        12
-                )
-        );
+    // =====================================================
+    // DAILY TARGETS
+    // =====================================================
 
-        // =================================================
-        // RECOMMENDED TARGETS
-        // =================================================
+    private JPanel createDailyTargetsCard() {
 
-        JPanel targetsCard =
+        JPanel card =
                 createCard();
 
-        targetsCard.setLayout(
+        card.setLayout(
                 new BoxLayout(
-                        targetsCard,
+                        card,
                         BoxLayout.Y_AXIS
                 )
         );
 
-        JLabel targetsTitle =
-                new JLabel(
+        JLabel title =
+                createSectionTitle(
                         "Recommended Daily Targets"
                 );
 
-        targetsTitle.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        18
-                )
-        );
-
-        targetsTitle.setForeground(
-                NAVY
-        );
-
-        targetsTitle.setAlignmentX(
+        title.setAlignmentX(
                 Component.LEFT_ALIGNMENT
         );
 
-        targetsCard.add(
-                targetsTitle
+        JLabel help =
+                new JLabel(
+                        "These are suggested starting targets. You can edit them before saving."
+                );
+
+        help.setFont(
+                new Font(
+                        "Arial",
+                        Font.PLAIN,
+                        11
+                )
         );
 
-        targetsCard.add(
-                Box.createVerticalStrut(
-                        15
-                )
+        help.setForeground(
+                TEXT_MUTED
+        );
+
+        help.setAlignmentX(
+                Component.LEFT_ALIGNMENT
         );
 
         stepsField =
                 createTextField();
 
-        targetsCard.add(
+        caloriesField =
+                createTextField();
+
+        proteinField =
+                createTextField();
+
+        card.add(title);
+
+        card.add(
+                Box.createVerticalStrut(
+                        4
+                )
+        );
+
+        card.add(help);
+
+        card.add(
+                Box.createVerticalStrut(
+                        14
+                )
+        );
+
+        card.add(
                 createFieldGroup(
                         "Daily Step Goal",
                         stepsField
                 )
         );
 
-        targetsCard.add(
+        card.add(
                 Box.createVerticalStrut(
-                        12
+                        10
                 )
         );
 
-        caloriesField =
-                createTextField();
-
-        targetsCard.add(
+        card.add(
                 createFieldGroup(
                         "Daily Calorie Goal",
                         caloriesField
                 )
         );
 
-        targetsCard.add(
+        card.add(
                 Box.createVerticalStrut(
-                        12
+                        10
                 )
         );
 
-        proteinField =
-                createTextField();
-
-        targetsCard.add(
+        card.add(
                 createFieldGroup(
                         "Daily Protein Goal (grams)",
                         proteinField
                 )
         );
 
-        targetsCard.add(
-                Box.createVerticalStrut(
-                        12
+        return card;
+    }
+
+    // =====================================================
+    // WEEKLY WORKOUTS
+    // =====================================================
+
+    private JPanel createWeeklyWorkoutCard() {
+
+        JPanel card =
+                createCard();
+
+        card.setLayout(
+                new BoxLayout(
+                        card,
+                        BoxLayout.Y_AXIS
                 )
         );
 
-        weeklyWorkoutSpinner =
-                new JSpinner(
-                        new SpinnerNumberModel(
-                                4,
-                                1,
-                                14,
-                                1
-                        )
+        JLabel title =
+                createSectionTitle(
+                        "Weekly Workouts"
                 );
 
-        weeklyWorkoutSpinner.setMaximumSize(
+        title.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        JLabel goalLabel =
+                createFieldLabel(
+                        "How many times do you want to work out each week?"
+                );
+
+        goalLabel.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        Integer[] workoutOptions = {
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+        };
+
+        weeklyWorkoutBox =
+                new JComboBox<>(
+                        workoutOptions
+                );
+
+        weeklyWorkoutBox.setMaximumSize(
                 new Dimension(
                         Integer.MAX_VALUE,
                         38
                 )
         );
 
-        targetsCard.add(
-                createFieldGroup(
-                        "Weekly Workout Goal",
-                        weeklyWorkoutSpinner
+        weeklyWorkoutBox.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        weeklyWorkoutBox.addActionListener(
+                e -> updateWeeklyProgress()
+        );
+
+        JPanel progressBox =
+                new JPanel();
+
+        progressBox.setBackground(
+                LIGHT_BLUE
+        );
+
+        progressBox.setBorder(
+                new EmptyBorder(
+                        12,
+                        14,
+                        12,
+                        14
                 )
         );
 
-        content.add(
-                targetsCard
-        );
-
-        content.add(
-                Box.createVerticalStrut(
-                        12
-                )
-        );
-
-        // =================================================
-        // TARGET WEIGHT
-        // =================================================
-
-        JPanel targetCard =
-                createCard();
-
-        targetCard.setLayout(
+        progressBox.setLayout(
                 new BoxLayout(
-                        targetCard,
+                        progressBox,
                         BoxLayout.Y_AXIS
                 )
         );
 
-        JLabel targetTitle =
+        progressBox.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        progressBox.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        95
+                )
+        );
+
+        weeklyProgressLabel =
                 new JLabel(
-                        "Target Weight"
+                        "0 / 0 workouts"
                 );
 
-        targetTitle.setFont(
+        weeklyProgressLabel.setFont(
                 new Font(
                         "Arial",
                         Font.BOLD,
-                        18
+                        20
                 )
         );
 
-        targetTitle.setForeground(
+        weeklyProgressLabel.setForeground(
                 NAVY
         );
 
-        targetTitle.setAlignmentX(
-                Component.LEFT_ALIGNMENT
-        );
-
-        currentWeightLabel =
+        weeklyRemainingLabel =
                 new JLabel(
-                        getCurrentWeightText()
+                        ""
                 );
 
-        currentWeightLabel.setFont(
+        weeklyRemainingLabel.setFont(
                 new Font(
                         "Arial",
                         Font.PLAIN,
@@ -558,184 +813,89 @@ public class GoalWindow extends JFrame {
                 )
         );
 
-        currentWeightLabel.setForeground(
+        weeklyRemainingLabel.setForeground(
                 TEXT_MUTED
         );
 
-        currentWeightLabel.setAlignmentX(
-                Component.LEFT_ALIGNMENT
+        progressBox.add(
+                weeklyProgressLabel
         );
 
-        JLabel targetHelp =
-                new JLabel(
-                        "<html>"
-                                +
-                        "Choose the weight you want to work toward. "
-                                +
-                        "The app will recommend daily targets based on "
-                                +
-                        "your main fitness goal."
-                                +
-                        "</html>"
+        progressBox.add(
+                Box.createVerticalStrut(
+                        4
+                )
+        );
+
+        progressBox.add(
+                weeklyRemainingLabel
+        );
+
+        completedWorkoutButton =
+                createPrimaryButton(
+                        "✓ Workout Completed Today"
                 );
 
-        targetHelp.setFont(
-                new Font(
-                        "Arial",
-                        Font.PLAIN,
-                        12
-                )
-        );
-
-        targetHelp.setForeground(
-                TEXT_MUTED
-        );
-
-        targetHelp.setAlignmentX(
+        completedWorkoutButton.setAlignmentX(
                 Component.LEFT_ALIGNMENT
         );
 
-        targetWeightField =
-                createTextField();
-
-        targetCard.add(
-                targetTitle
-        );
-
-        targetCard.add(
-                Box.createVerticalStrut(
-                        5
-                )
-        );
-
-        targetCard.add(
-                currentWeightLabel
-        );
-
-        targetCard.add(
-                Box.createVerticalStrut(
-                        5
-                )
-        );
-
-        targetCard.add(
-                targetHelp
-        );
-
-        targetCard.add(
-                Box.createVerticalStrut(
-                        12
-                )
-        );
-
-        targetCard.add(
-                createFieldGroup(
-                        "Target Weight (lbs)",
-                        targetWeightField
-                )
-        );
-
-        content.add(
-                targetCard
-        );
-
-        content.add(
-                Box.createVerticalStrut(
-                        10
-                )
-        );
-
-        return content;
-    }
-
-    // =====================================================
-    // FIELD GROUP
-    // =====================================================
-
-    private JPanel createFieldGroup(
-            String labelText,
-            JComponent component
-    ) {
-
-        JPanel group =
-                new JPanel();
-
-        group.setOpaque(false);
-
-        group.setLayout(
-                new BoxLayout(
-                        group,
-                        BoxLayout.Y_AXIS
-                )
-        );
-
-        group.setAlignmentX(
-                Component.LEFT_ALIGNMENT
-        );
-
-        group.setMaximumSize(
+        completedWorkoutButton.setMaximumSize(
                 new Dimension(
                         Integer.MAX_VALUE,
-                        75
+                        42
                 )
         );
 
-        JLabel label =
-                createFieldLabel(
-                        labelText
-                );
-
-        label.setAlignmentX(
-                Component.LEFT_ALIGNMENT
+        completedWorkoutButton.addActionListener(
+                e -> markWorkoutCompleted()
         );
 
-        component.setAlignmentX(
-                Component.LEFT_ALIGNMENT
-        );
+        card.add(title);
 
-        group.add(
-                label
-        );
-
-        group.add(
+        card.add(
                 Box.createVerticalStrut(
-                        6
+                        12
                 )
         );
 
-        group.add(
-                component
+        card.add(goalLabel);
+
+        card.add(
+                Box.createVerticalStrut(
+                        7
+                )
         );
 
-        return group;
+        card.add(
+                weeklyWorkoutBox
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        14
+                )
+        );
+
+        card.add(
+                progressBox
+        );
+
+        card.add(
+                Box.createVerticalStrut(
+                        12
+                )
+        );
+
+        card.add(
+                completedWorkoutButton
+        );
+
+        return card;
     }
 
     // =====================================================
-    // RECOMMENDATION LISTENER
-    // =====================================================
-
-    private void addGoalListener() {
-
-        fitnessGoalBox.addActionListener(
-                e -> {
-
-                    if (
-                            fitnessGoalBox
-                                    .getSelectedIndex()
-                                    ==
-                            0
-                    ) {
-
-                        return;
-                    }
-
-                    calculateRecommendations();
-                }
-        );
-    }
-
-    // =====================================================
-    // CALCULATE
+    // CALCULATE RECOMMENDATIONS
     // =====================================================
 
     private void calculateRecommendations() {
@@ -748,106 +908,392 @@ public class GoalWindow extends JFrame {
                 profile == null
         ) {
 
-            recommendationInfoLabel.setText(
-                    "<html>"
-                            +
-                    "<b>Profile Required</b><br>"
-                            +
-                    "Complete your profile before generating personalized targets."
-                            +
-                    "</html>"
-            );
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Complete your profile first using the settings menu.",
-                    "Profile Required",
-                    JOptionPane.WARNING_MESSAGE
+            showError(
+                    "Complete your profile before generating recommendations."
             );
 
             return;
         }
 
-        String fitnessGoal =
-                (String)
-                        fitnessGoalBox
-                                .getSelectedItem();
-
-        GoalRecommendation recommendation =
-                recommendationService
-                        .calculateGoals(
-                                profile,
-                                fitnessGoal
-                        );
-
-        stepsField.setText(
-                String.valueOf(
-                        recommendation
-                                .getDailySteps()
-                )
-        );
-
-        caloriesField.setText(
-                String.valueOf(
-                        recommendation
-                                .getDailyCalories()
-                )
-        );
-
-        proteinField.setText(
-                String.valueOf(
-                        recommendation
-                                .getDailyProtein()
-                )
-        );
-
-        weeklyWorkoutSpinner.setValue(
-                recommendation
-                        .getWeeklyWorkouts()
-        );
-
-        recommendationInfoLabel.setText(
-                "<html>"
-                        +
-                "<b>"
-                        +
-                fitnessGoal
-                        +
-                " recommendations generated.</b><br>"
-                        +
-                "These are suggested starting targets based on "
-                        +
-                "your profile and activity level. You can edit them."
-                        +
-                "</html>"
-        );
-    }
-
-    // =====================================================
-    // CURRENT WEIGHT
-    // =====================================================
-
-    private String getCurrentWeightText() {
-
-        UserProfile profile =
-                loggedInUser
-                        .getProfile();
-
         if (
-                profile == null
+                fitnessGoalBox.getSelectedIndex()
+                        ==
+                0
         ) {
 
-            return "Current weight: profile not completed";
+            showError(
+                    "Choose your main fitness goal first."
+            );
+
+            return;
         }
 
-        return String.format(
-                "Current weight: %.1f lbs",
-                profile.getWeight()
+        String targetText =
+                targetWeightField
+                        .getText()
+                        .trim();
+
+        if (
+                targetText.isEmpty()
+        ) {
+
+            showError(
+                    "Enter your target weight."
+            );
+
+            return;
+        }
+
+        try {
+
+            double targetWeight =
+                    Double.parseDouble(
+                            targetText
+                    );
+
+            if (
+                    targetWeight <= 0
+            ) {
+
+                showError(
+                        "Target weight must be greater than zero."
+                );
+
+                return;
+            }
+
+            String fitnessGoal =
+                    (String)
+                            fitnessGoalBox
+                                    .getSelectedItem();
+
+            double currentWeight =
+                    profile.getWeight();
+
+            // ---------------------------------------------
+            // VALIDATE GOAL VS TARGET
+            // ---------------------------------------------
+
+            if (
+                    "Lose Weight".equalsIgnoreCase(
+                            fitnessGoal
+                    )
+                            &&
+                    targetWeight >= currentWeight
+            ) {
+
+                showError(
+                        "For Lose Weight, choose a target below your current weight of "
+                                +
+                        String.format(
+                                "%.1f lbs.",
+                                currentWeight
+                        )
+                );
+
+                return;
+            }
+
+            if (
+                    "Build Muscle".equalsIgnoreCase(
+                            fitnessGoal
+                    )
+                            &&
+                    targetWeight <= currentWeight
+            ) {
+
+                showError(
+                        "For Build Muscle, choose a target above your current weight of "
+                                +
+                        String.format(
+                                "%.1f lbs.",
+                                currentWeight
+                        )
+                );
+
+                return;
+            }
+
+            GoalRecommendation recommendation =
+                    recommendationService
+                            .calculateGoals(
+                                    profile,
+                                    fitnessGoal,
+                                    targetWeight
+                            );
+
+            stepsField.setText(
+                    String.valueOf(
+                            recommendation
+                                    .getDailySteps()
+                    )
+            );
+
+            caloriesField.setText(
+                    String.valueOf(
+                            recommendation
+                                    .getDailyCalories()
+                    )
+            );
+
+            proteinField.setText(
+                    String.valueOf(
+                            recommendation
+                                    .getDailyProtein()
+                    )
+            );
+
+            int workoutRecommendation =
+                    Math.max(
+                            1,
+                            Math.min(
+                                    7,
+                                    recommendation
+                                            .getWeeklyWorkouts()
+                            )
+                    );
+
+            weeklyWorkoutBox.setSelectedItem(
+                    workoutRecommendation
+            );
+
+            recommendationInfoLabel.setText(
+                    "<html>"
+                            +
+                    "<b>"
+                            +
+                    fitnessGoal
+                            +
+                    " recommendations generated.</b><br>"
+                            +
+                    "Current weight: "
+                            +
+                    String.format(
+                            "%.1f lbs",
+                            currentWeight
+                    )
+                            +
+                    " → Target weight: "
+                            +
+                    String.format(
+                            "%.1f lbs",
+                            targetWeight
+                    )
+                            +
+                    "."
+                            +
+                    "</html>"
+            );
+
+        } catch (
+                NumberFormatException ex
+        ) {
+
+            showError(
+                    "Enter a valid target weight."
+            );
+        }
+    }
+
+    // =====================================================
+    // WORKOUT COMPLETED
+    // =====================================================
+
+    private void markWorkoutCompleted() {
+
+        LocalDate today =
+                LocalDate.now();
+
+        DailyRecord todayRecord =
+                loggedInUser
+                        .getOrCreateDailyRecord(
+                                today
+                        );
+
+        if (
+                todayRecord.isWorkoutCompleted()
+        ) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Today's workout is already counted.",
+                    "Workout Already Counted",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            updateWeeklyProgress();
+
+            return;
+        }
+
+        todayRecord.setWorkoutCompleted(
+                true
+        );
+
+        updateWeeklyProgress();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Workout counted for today.",
+                "Workout Completed",
+                JOptionPane.INFORMATION_MESSAGE
         );
     }
 
     // =====================================================
-    // LOAD GOALS
+    // WEEKLY WORKOUT PROGRESS
+    // =====================================================
+
+    private void updateWeeklyProgress() {
+
+        if (
+                weeklyWorkoutBox == null
+                        ||
+                weeklyProgressLabel == null
+                        ||
+                weeklyRemainingLabel == null
+                        ||
+                completedWorkoutButton == null
+        ) {
+
+            return;
+        }
+
+        Integer selected =
+                (Integer)
+                        weeklyWorkoutBox
+                                .getSelectedItem();
+
+        if (
+                selected == null
+        ) {
+
+            return;
+        }
+
+        int goal =
+                selected;
+
+        int completed =
+                countWorkoutsThisWeek();
+
+        weeklyProgressLabel.setText(
+                completed
+                        +
+                " / "
+                        +
+                goal
+                        +
+                " workouts"
+        );
+
+        int remaining =
+                Math.max(
+                        0,
+                        goal - completed
+                );
+
+        if (
+                remaining == 0
+        ) {
+
+            weeklyRemainingLabel.setText(
+                    "Weekly workout goal reached!"
+            );
+
+        } else if (
+                remaining == 1
+        ) {
+
+            weeklyRemainingLabel.setText(
+                    "1 workout remaining this week"
+            );
+
+        } else {
+
+            weeklyRemainingLabel.setText(
+                    remaining
+                            +
+                    " workouts remaining this week"
+            );
+        }
+
+        DailyRecord today =
+                loggedInUser
+                        .getDailyRecord(
+                                LocalDate.now()
+                        );
+
+        if (
+                today != null
+                        &&
+                today.isWorkoutCompleted()
+        ) {
+
+            completedWorkoutButton.setText(
+                    "✓ Today's Workout Counted"
+            );
+
+        } else {
+
+            completedWorkoutButton.setText(
+                    "✓ Workout Completed Today"
+            );
+        }
+    }
+
+    private int countWorkoutsThisWeek() {
+
+        LocalDate today =
+                LocalDate.now();
+
+        LocalDate startOfWeek =
+                today.with(
+                        DayOfWeek.MONDAY
+                );
+
+        LocalDate endOfWeek =
+                startOfWeek.plusDays(
+                        6
+                );
+
+        int count =
+                0;
+
+        for (
+                DailyRecord record
+                :
+                loggedInUser
+                        .getDailyRecords()
+        ) {
+
+            LocalDate date =
+                    record.getDate();
+
+            boolean inThisWeek =
+                    !date.isBefore(
+                            startOfWeek
+                    )
+                            &&
+                    !date.isAfter(
+                            endOfWeek
+                    );
+
+            if (
+                    inThisWeek
+                            &&
+                    record.isWorkoutCompleted()
+            ) {
+
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    // =====================================================
+    // LOAD SAVED GOALS
     // =====================================================
 
     private void loadExistingGoals() {
@@ -860,13 +1306,15 @@ public class GoalWindow extends JFrame {
                 goal == null
         ) {
 
+            weeklyWorkoutBox.setSelectedItem(
+                    4
+            );
+
             return;
         }
 
         if (
-                goal.getFitnessGoal()
-                        !=
-                null
+                goal.getFitnessGoal() != null
         ) {
 
             fitnessGoalBox.setSelectedItem(
@@ -875,48 +1323,7 @@ public class GoalWindow extends JFrame {
         }
 
         if (
-                goal.getDailyStepGoal()
-                        >
-                0
-        ) {
-
-            stepsField.setText(
-                    String.valueOf(
-                            goal.getDailyStepGoal()
-                    )
-            );
-        }
-
-        if (
-                goal.getDailyCalorieGoal()
-                        >
-                0
-        ) {
-
-            caloriesField.setText(
-                    String.valueOf(
-                            goal.getDailyCalorieGoal()
-                    )
-            );
-        }
-
-        if (
-                goal.getDailyProteinGoal()
-                        >
-                0
-        ) {
-
-            proteinField.setText(
-                    String.valueOf(
-                            goal.getDailyProteinGoal()
-                    )
-            );
-        }
-
-        if (
-                goal.getTargetWeight()
-                        >
-                0
+                goal.getTargetWeight() > 0
         ) {
 
             targetWeightField.setText(
@@ -927,46 +1334,70 @@ public class GoalWindow extends JFrame {
         }
 
         if (
-                goal.getWeeklyWorkoutGoal()
-                        >
-                0
+                goal.getDailyStepGoal() > 0
         ) {
 
-            weeklyWorkoutSpinner.setValue(
+            stepsField.setText(
+                    String.valueOf(
+                            goal.getDailyStepGoal()
+                    )
+            );
+        }
+
+        if (
+                goal.getDailyCalorieGoal() > 0
+        ) {
+
+            caloriesField.setText(
+                    String.valueOf(
+                            goal.getDailyCalorieGoal()
+                    )
+            );
+        }
+
+        if (
+                goal.getDailyProteinGoal() > 0
+        ) {
+
+            proteinField.setText(
+                    String.valueOf(
+                            goal.getDailyProteinGoal()
+                    )
+            );
+        }
+
+        if (
+                goal.getWeeklyWorkoutGoal() >= 1
+                        &&
+                goal.getWeeklyWorkoutGoal() <= 7
+        ) {
+
+            weeklyWorkoutBox.setSelectedItem(
                     goal.getWeeklyWorkoutGoal()
+            );
+
+        } else {
+
+            weeklyWorkoutBox.setSelectedItem(
+                    4
             );
         }
     }
 
     // =====================================================
-    // SAVE
+    // SAVE GOALS
     // =====================================================
 
     private void saveGoals() {
 
         if (
-                fitnessGoalBox
-                        .getSelectedIndex()
+                fitnessGoalBox.getSelectedIndex()
                         ==
                 0
         ) {
 
             showError(
                     "Choose your main fitness goal."
-            );
-
-            return;
-        }
-
-        if (
-                loggedInUser
-                        .getProfile()
-                        ==
-                null
-        ) {
-
-            showError(
-                    "Complete your profile first."
             );
 
             return;
@@ -1015,10 +1446,9 @@ public class GoalWindow extends JFrame {
                     );
 
             int weeklyWorkouts =
-                    ((Number)
-                            weeklyWorkoutSpinner
-                                    .getValue())
-                            .intValue();
+                    (Integer)
+                            weeklyWorkoutBox
+                                    .getSelectedItem();
 
             if (
                     steps <= 0
@@ -1031,7 +1461,7 @@ public class GoalWindow extends JFrame {
             ) {
 
                 showError(
-                        "All goal values must be greater than zero."
+                        "Generate recommendations first and make sure all values are greater than zero."
                 );
 
                 return;
@@ -1062,6 +1492,10 @@ public class GoalWindow extends JFrame {
                                     .getSelectedItem()
             );
 
+            goal.setTargetWeight(
+                    targetWeight
+            );
+
             goal.setDailyStepGoal(
                     steps
             );
@@ -1074,13 +1508,11 @@ public class GoalWindow extends JFrame {
                     protein
             );
 
-            goal.setTargetWeight(
-                    targetWeight
-            );
-
             goal.setWeeklyWorkoutGoal(
                     weeklyWorkouts
             );
+
+            updateWeeklyProgress();
 
             JOptionPane.showMessageDialog(
                     this,
@@ -1097,6 +1529,29 @@ public class GoalWindow extends JFrame {
                     "Enter valid numbers for all goal fields."
             );
         }
+    }
+
+    // =====================================================
+    // CURRENT WEIGHT
+    // =====================================================
+
+    private String getCurrentWeightText() {
+
+        UserProfile profile =
+                loggedInUser
+                        .getProfile();
+
+        if (
+                profile == null
+        ) {
+
+            return "Current weight: profile not completed";
+        }
+
+        return String.format(
+                "Current weight: %.1f lbs",
+                profile.getWeight()
+        );
     }
 
     // =====================================================
@@ -1118,7 +1573,7 @@ public class GoalWindow extends JFrame {
         buttons.setOpaque(false);
 
         JButton closeButton =
-                createSecondaryButton(
+                new JButton(
                         "Close"
                 );
 
@@ -1147,7 +1602,7 @@ public class GoalWindow extends JFrame {
     }
 
     // =====================================================
-    // HELPERS
+    // UI HELPERS
     // =====================================================
 
     private JPanel createCard() {
@@ -1182,6 +1637,30 @@ public class GoalWindow extends JFrame {
         return panel;
     }
 
+    private JLabel createSectionTitle(
+            String text
+    ) {
+
+        JLabel label =
+                new JLabel(
+                        text
+                );
+
+        label.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        18
+                )
+        );
+
+        label.setForeground(
+                NAVY
+        );
+
+        return label;
+    }
+
     private JLabel createFieldLabel(
             String text
     ) {
@@ -1211,13 +1690,6 @@ public class GoalWindow extends JFrame {
         JTextField field =
                 new JTextField();
 
-        field.setPreferredSize(
-                new Dimension(
-                        520,
-                        38
-                )
-        );
-
         field.setMaximumSize(
                 new Dimension(
                         Integer.MAX_VALUE,
@@ -1236,6 +1708,60 @@ public class GoalWindow extends JFrame {
         return field;
     }
 
+    private JPanel createFieldGroup(
+            String text,
+            JComponent field
+    ) {
+
+        JPanel panel =
+                new JPanel();
+
+        panel.setOpaque(false);
+
+        panel.setLayout(
+                new BoxLayout(
+                        panel,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        panel.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        panel.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        70
+                )
+        );
+
+        JLabel label =
+                createFieldLabel(
+                        text
+                );
+
+        label.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        field.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        panel.add(label);
+
+        panel.add(
+                Box.createVerticalStrut(
+                        5
+                )
+        );
+
+        panel.add(field);
+
+        return panel;
+    }
+
     private JButton createPrimaryButton(
             String text
     ) {
@@ -1244,14 +1770,6 @@ public class GoalWindow extends JFrame {
                 new JButton(
                         text
                 );
-
-        button.setFont(
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        14
-                )
-        );
 
         button.setForeground(
                 Color.WHITE
@@ -1262,27 +1780,10 @@ public class GoalWindow extends JFrame {
         );
 
         button.setOpaque(true);
+
         button.setBorderPainted(false);
+
         button.setFocusPainted(false);
-
-        button.setPreferredSize(
-                new Dimension(
-                        0,
-                        42
-                )
-        );
-
-        return button;
-    }
-
-    private JButton createSecondaryButton(
-            String text
-    ) {
-
-        JButton button =
-                new JButton(
-                        text
-                );
 
         button.setFont(
                 new Font(
@@ -1291,8 +1792,6 @@ public class GoalWindow extends JFrame {
                         14
                 )
         );
-
-        button.setFocusPainted(false);
 
         return button;
     }

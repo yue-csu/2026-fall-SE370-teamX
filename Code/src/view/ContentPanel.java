@@ -1058,7 +1058,7 @@ public class ContentPanel extends JPanel {
 
                 text.append(
                         String.format(
-                                "Chest %.1f in",
+                                "Chest %.1f mm",
                                 latestMeasurement
                                         .getChest()
                         )
@@ -1079,7 +1079,7 @@ public class ContentPanel extends JPanel {
 
                 text.append(
                         String.format(
-                                "Abdomen %.1f in",
+                                "Abdomen %.1f mm",
                                 latestMeasurement
                                         .getAbdomen()
                         )

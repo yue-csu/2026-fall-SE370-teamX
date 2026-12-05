@@ -33,6 +33,10 @@ public class NavPanel extends JPanel {
     private static final Color TEXT_MUTED =
             new Color(176, 190, 208);
 
+    // Sized so Quick Actions and Graphs both fit above the recommendation card.
+    private static final int NAV_BUTTON_HEIGHT = 40;
+    private static final int BUTTON_GAP = 8;
+
     private final ContentPanel contentPanel;
     private final User loggedInUser;
 
@@ -205,7 +209,7 @@ public class NavPanel extends JPanel {
 
         wrapper.setBorder(
                 new EmptyBorder(
-                        55,
+                        32,
                         0,
                         0,
                         0
@@ -249,6 +253,49 @@ public class NavPanel extends JPanel {
                         "Edit Goals"
                 );
 
+        JButton oneRepMaxButton =
+                createNavButton(
+                        "Log One Rep Max"
+                );
+
+        JButton stepsGraphButton =
+                createGraphButton(
+                        "Steps"
+                );
+
+        JButton bodyFatGraphButton =
+                createGraphButton(
+                        "Body Fat"
+                );
+
+        JButton caloriesGraphButton =
+                createGraphButton(
+                        "Calories"
+                );
+
+        JButton bodyweightGraphButton =
+                createGraphButton(
+                        "Bodyweight"
+                );
+
+        JButton oneRepMaxGraphButton =
+                createGraphButton(
+                        "One Rep Max"
+                );
+
+        JLabel graphsLabel =
+                new JLabel(
+                        "GRAPHS"
+                );
+
+        graphsLabel.setFont(
+                sectionLabel.getFont()
+        );
+
+        graphsLabel.setForeground(
+                TEXT_MUTED
+        );
+
         fitnessButton.addActionListener(
                 e -> new InputWindow(
                         contentPanel,
@@ -276,13 +323,49 @@ public class NavPanel extends JPanel {
                 )
         );
 
+        oneRepMaxButton.addActionListener(
+                e -> new OneRepMaxWindow(
+                        loggedInUser
+                )
+        );
+
+        oneRepMaxGraphButton.addActionListener(
+                e -> new OneRepMaxTrendWindow(
+                        loggedInUser
+                )
+        );
+
+        stepsGraphButton.addActionListener(
+                e -> new StepsTrendWindow(
+                        loggedInUser
+                )
+        );
+
+        bodyFatGraphButton.addActionListener(
+                e -> new BodyFatTrendWindow(
+                        loggedInUser
+                )
+        );
+
+        caloriesGraphButton.addActionListener(
+                e -> new CaloriesTrendWindow(
+                        loggedInUser
+                )
+        );
+
+        bodyweightGraphButton.addActionListener(
+                e -> new BodyweightTrendWindow(
+                        loggedInUser
+                )
+        );
+
         wrapper.add(
                 sectionLabel
         );
 
         wrapper.add(
                 Box.createVerticalStrut(
-                        14
+                        10
                 )
         );
 
@@ -292,7 +375,7 @@ public class NavPanel extends JPanel {
 
         wrapper.add(
                 Box.createVerticalStrut(
-                        12
+                        BUTTON_GAP
                 )
         );
 
@@ -302,7 +385,7 @@ public class NavPanel extends JPanel {
 
         wrapper.add(
                 Box.createVerticalStrut(
-                        12
+                        BUTTON_GAP
                 )
         );
 
@@ -312,12 +395,98 @@ public class NavPanel extends JPanel {
 
         wrapper.add(
                 Box.createVerticalStrut(
-                        12
+                        BUTTON_GAP
                 )
         );
 
         wrapper.add(
                 goalsButton
+        );
+
+        wrapper.add(
+                Box.createVerticalStrut(
+                        BUTTON_GAP
+                )
+        );
+
+        wrapper.add(
+                oneRepMaxButton
+        );
+
+        // ---------------- GRAPHS ----------------
+        // Two columns so all the graphs fit above the recommendation card.
+
+        JPanel graphGrid =
+                new JPanel(
+                        new GridLayout(
+                                0,
+                                2,
+                                BUTTON_GAP,
+                                BUTTON_GAP
+                        )
+                );
+
+        graphGrid.setOpaque(false);
+
+        graphGrid.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        graphGrid.add(
+                stepsGraphButton
+        );
+
+        graphGrid.add(
+                bodyFatGraphButton
+        );
+
+        graphGrid.add(
+                caloriesGraphButton
+        );
+
+        graphGrid.add(
+                bodyweightGraphButton
+        );
+
+        graphGrid.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        NAV_BUTTON_HEIGHT * 2 + BUTTON_GAP
+                )
+        );
+
+        oneRepMaxGraphButton.setHorizontalAlignment(
+                SwingConstants.CENTER
+        );
+
+        wrapper.add(
+                Box.createVerticalStrut(
+                        22
+                )
+        );
+
+        wrapper.add(
+                graphsLabel
+        );
+
+        wrapper.add(
+                Box.createVerticalStrut(
+                        10
+                )
+        );
+
+        wrapper.add(
+                graphGrid
+        );
+
+        wrapper.add(
+                Box.createVerticalStrut(
+                        BUTTON_GAP
+                )
+        );
+
+        wrapper.add(
+                oneRepMaxGraphButton
         );
 
         return wrapper;
@@ -374,14 +543,14 @@ public class NavPanel extends JPanel {
         button.setMaximumSize(
                 new Dimension(
                         Integer.MAX_VALUE,
-                        48
+                        NAV_BUTTON_HEIGHT
                 )
         );
 
         button.setPreferredSize(
                 new Dimension(
                         200,
-                        48
+                        NAV_BUTTON_HEIGHT
                 )
         );
 
@@ -414,6 +583,47 @@ public class NavPanel extends JPanel {
                         );
                     }
                 }
+        );
+
+        return button;
+    }
+
+    /** Smaller, centred nav button that fits two to a row in the Graphs grid. */
+    private JButton createGraphButton(
+            String text
+    ) {
+
+        JButton button =
+                createNavButton(
+                        text
+                );
+
+        button.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        13
+                )
+        );
+
+        button.setHorizontalAlignment(
+                SwingConstants.CENTER
+        );
+
+        button.setBorder(
+                new EmptyBorder(
+                        0,
+                        6,
+                        0,
+                        6
+                )
+        );
+
+        button.setPreferredSize(
+                new Dimension(
+                        96,
+                        NAV_BUTTON_HEIGHT
+                )
         );
 
         return button;

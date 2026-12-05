@@ -74,6 +74,13 @@ public final class DatabaseManager {
                 "name TEXT NOT NULL, sets INTEGER NOT NULL, reps INTEGER NOT NULL, weight REAL NOT NULL, " +
                 "PRIMARY KEY(user_id, record_date, exercise_order), " +
                 "FOREIGN KEY(user_id, record_date) REFERENCES daily_records(user_id, record_date) ON DELETE CASCADE)");
+            statement.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS one_rep_maxes (" +
+                "user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, " +
+                "record_date TEXT NOT NULL, exercise TEXT NOT NULL, " +
+                "weight REAL NOT NULL DEFAULT 0, reps INTEGER NOT NULL DEFAULT 0, " +
+                "one_rep_max REAL NOT NULL, estimated INTEGER NOT NULL DEFAULT 1, " +
+                "PRIMARY KEY(user_id, record_date, exercise))");
         }
     }
 

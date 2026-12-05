@@ -483,7 +483,7 @@ public class WeeklyHistoryWindow
             card.add(
                     new JLabel(
                             String.format(
-                                    "Body Fat: %.1f%% | Chest: %.1f in | Abdomen: %.1f in | Thigh: %.1f in",
+                                    "Body Fat: %.1f%% | Chest: %.1f mm | Abdomen: %.1f mm | Thigh: %.1f mm",
                                     record.getBodyFat(),
                                     record.getChest(),
                                     record.getAbdomen(),

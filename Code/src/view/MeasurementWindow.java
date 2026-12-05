@@ -4,9 +4,14 @@ import dao.DailyRecordDAO;
 
 import model.DailyRecord;
 import model.User;
+import model.UserProfile;
+
+import service.BodyFatCalculator;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -39,7 +44,8 @@ public class MeasurementWindow extends JFrame {
     private JLabel dateLabel;
     private JLabel lastRecordedLabel;
 
-    private JTextField bodyFatField;
+    private JTextField ageField;
+    private JLabel bodyFatResultLabel;
     private JTextField chestField;
     private JTextField abdomenField;
     private JTextField thighField;
@@ -76,7 +82,7 @@ public class MeasurementWindow extends JFrame {
 
         setSize(
                 620,
-                620
+                700
         );
 
         setDefaultCloseOperation(
@@ -486,7 +492,7 @@ public class MeasurementWindow extends JFrame {
 
         JLabel help =
                 new JLabel(
-                        "Leave a field blank if you did not measure it during this check-in."
+                        "Enter your 3 caliper skinfolds in millimetres. Body fat is calculated for you."
                 );
 
         help.setFont(
@@ -527,8 +533,41 @@ public class MeasurementWindow extends JFrame {
                 help
         );
 
-        bodyFatField =
+        ageField =
                 new JTextField();
+
+        UserProfile profile =
+                loggedInUser.getProfile();
+
+        if (
+                profile != null
+                        &&
+                profile.getAge() > 0
+        ) {
+
+            ageField.setText(
+                    String.valueOf(
+                            profile.getAge()
+                    )
+            );
+        }
+
+        bodyFatResultLabel =
+                new JLabel(
+                        "—"
+                );
+
+        bodyFatResultLabel.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        16
+                )
+        );
+
+        bodyFatResultLabel.setForeground(
+                NAVY
+        );
 
         chestField =
                 new JTextField();
@@ -542,7 +581,7 @@ public class MeasurementWindow extends JFrame {
         JPanel fields =
                 new JPanel(
                         new GridLayout(
-                                4,
+                                5,
                                 2,
                                 12,
                                 12
@@ -553,17 +592,17 @@ public class MeasurementWindow extends JFrame {
 
         fields.add(
                 createFieldLabel(
-                        "Body Fat (%)"
+                        "Age (years)"
                 )
         );
 
         fields.add(
-                bodyFatField
+                ageField
         );
 
         fields.add(
                 createFieldLabel(
-                        "Chest (in)"
+                        "Chest skinfold (mm)"
                 )
         );
 
@@ -573,7 +612,7 @@ public class MeasurementWindow extends JFrame {
 
         fields.add(
                 createFieldLabel(
-                        "Abdomen (in)"
+                        "Abdomen skinfold (mm)"
                 )
         );
 
@@ -583,13 +622,35 @@ public class MeasurementWindow extends JFrame {
 
         fields.add(
                 createFieldLabel(
-                        "Thigh (in)"
+                        "Thigh skinfold (mm)"
                 )
         );
 
         fields.add(
                 thighField
         );
+
+        fields.add(
+                createFieldLabel(
+                        "Body Fat (calculated)"
+                )
+        );
+
+        fields.add(
+                bodyFatResultLabel
+        );
+
+        DocumentListener recalculate =
+                new DocumentListener() {
+                    public void insertUpdate(DocumentEvent e) { updateBodyFatPreview(); }
+                    public void removeUpdate(DocumentEvent e) { updateBodyFatPreview(); }
+                    public void changedUpdate(DocumentEvent e) { updateBodyFatPreview(); }
+                };
+
+        ageField.getDocument().addDocumentListener(recalculate);
+        chestField.getDocument().addDocumentListener(recalculate);
+        abdomenField.getDocument().addDocumentListener(recalculate);
+        thighField.getDocument().addDocumentListener(recalculate);
 
         card.add(
                 heading,
@@ -630,11 +691,6 @@ public class MeasurementWindow extends JFrame {
 
             return;
         }
-
-        setFieldValue(
-                bodyFatField,
-                record.getBodyFat()
-        );
 
         setFieldValue(
                 chestField,
@@ -705,7 +761,7 @@ public class MeasurementWindow extends JFrame {
 
             text.append(
                     String.format(
-                            "  •  Chest %.1f in",
+                            "  •  Chest %.1f mm",
                             latest.getChest()
                     )
             );
@@ -776,11 +832,6 @@ public class MeasurementWindow extends JFrame {
 
         try {
 
-            double bodyFat =
-                    parseOptionalDouble(
-                            bodyFatField
-                    );
-
             double chest =
                     parseOptionalDouble(
                             chestField
@@ -797,38 +848,41 @@ public class MeasurementWindow extends JFrame {
                     );
 
             if (
-                    bodyFat <= 0
-                            &&
                     chest <= 0
-                            &&
+                            ||
                     abdomen <= 0
-                            &&
+                            ||
                     thigh <= 0
             ) {
 
                 showWarning(
-                        "Enter at least one measurement."
+                        "Enter all three skinfolds (chest, abdomen and thigh) in mm."
                 );
 
                 return;
             }
 
+            int age =
+                    parseAge();
+
             if (
-                    bodyFat < 0
-                            ||
-                    chest < 0
-                            ||
-                    abdomen < 0
-                            ||
-                    thigh < 0
+                    age <= 0
             ) {
 
                 showWarning(
-                        "Measurements cannot be negative."
+                        "Enter your age. The caliper formula needs it to calculate body fat."
                 );
 
                 return;
             }
+
+            double bodyFat =
+                    BodyFatCalculator.bodyFatPercent(
+                            chest,
+                            abdomen,
+                            thigh,
+                            age
+                    );
 
             DailyRecord record =
                     loggedInUser
@@ -878,13 +932,13 @@ public class MeasurementWindow extends JFrame {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Measurement check-in saved for "
-                            +
-                    selectedDate.format(
-                            dateFormat
-                    )
-                            +
-                    ".",
+                    String.format(
+                            "Your body fat is %.1f%%.%nLogged for %s.",
+                            bodyFat,
+                            selectedDate.format(
+                                    dateFormat
+                            )
+                    ),
                     "Measurement Saved",
                     JOptionPane.INFORMATION_MESSAGE
             );
@@ -894,7 +948,7 @@ public class MeasurementWindow extends JFrame {
         ) {
 
             showError(
-                    "Enter valid numbers for your measurements."
+                    "Enter valid numbers for your age and measurements."
             );
         }
     }
@@ -952,10 +1006,6 @@ public class MeasurementWindow extends JFrame {
 
     private void clearFields() {
 
-        bodyFatField.setText(
-                ""
-        );
-
         chestField.setText(
                 ""
         );
@@ -1010,6 +1060,79 @@ public class MeasurementWindow extends JFrame {
 
         return Double.parseDouble(
                 text
+        );
+    }
+
+    /** Age from the field, or 0 when blank. Throws NumberFormatException when not a number. */
+    private int parseAge() {
+
+        String text =
+                ageField
+                        .getText()
+                        .trim();
+
+        if (
+                text.isEmpty()
+        ) {
+
+            return 0;
+        }
+
+        return Integer.parseInt(
+                text
+        );
+    }
+
+    /** Live preview of the calculated body fat while the user types. */
+    private void updateBodyFatPreview() {
+
+        if (
+                bodyFatResultLabel == null
+        ) {
+
+            return;
+        }
+
+        try {
+
+            double chest = parseOptionalDouble(chestField);
+            double abdomen = parseOptionalDouble(abdomenField);
+            double thigh = parseOptionalDouble(thighField);
+            int age = parseAge();
+
+            if (
+                    chest > 0
+                            &&
+                    abdomen > 0
+                            &&
+                    thigh > 0
+                            &&
+                    age > 0
+            ) {
+
+                bodyFatResultLabel.setText(
+                        String.format(
+                                "%.1f%%",
+                                BodyFatCalculator.bodyFatPercent(
+                                        chest,
+                                        abdomen,
+                                        thigh,
+                                        age
+                                )
+                        )
+                );
+
+                return;
+            }
+
+        } catch (
+                NumberFormatException ignored
+        ) {
+            // Fall through to the placeholder until the input is valid.
+        }
+
+        bodyFatResultLabel.setText(
+                "—"
         );
     }
 
